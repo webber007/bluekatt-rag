@@ -1,0 +1,309 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>大蓝猫知识库 · 文档问答</title>
+  <link rel="icon" href="/static/mark.svg">
+  <link rel="stylesheet" href="/static/style.css">
+  <link rel="stylesheet" href="/static/models.css">
+  <link rel="stylesheet" href="/static/account.css">
+  <link rel="stylesheet" href="/static/settings.css">
+  <link rel="stylesheet" href="/static/mail.css">
+  <link rel="stylesheet" href="/static/usage.css">
+  <link rel="stylesheet" href="/static/model-proxy.css">
+  <link rel="stylesheet" href="/static/onboarding.css">
+  <script src="/static/start.js" type="module"></script>
+</head>
+<body class="locked">
+  <section id="gate" aria-labelledby="gate-title">
+    <div class="gate-bar">
+      <div class="brand"><img src="/static/mark.svg" alt="" width="36" height="36"><span data-brand>大蓝猫知识库</span></div>
+      <button type="button" class="language" title="Switch to English" aria-label="Switch to English">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><ellipse cx="12" cy="12" rx="4.2" ry="9.5"/><path d="M3 12h18"/></svg>
+        <span>English</span>
+      </button>
+    </div>
+    <div class="gate-center">
+      <div class="gate-panel">
+        <img class="mascot" src="/static/reader.svg" alt="" width="214" height="114">
+        <h1 id="gate-title">正在连接知识库</h1>
+        <p id="gate-caption"></p>
+        <form id="login-form" method="post" hidden>
+          <label>用户名<input name="username" class="field" autocomplete="username" autocapitalize="none" spellcheck="false" required></label>
+          <label>密码<input name="password" type="password" class="field" autocomplete="current-password" required></label>
+          <label id="repeat-label" hidden>确认密码<input name="repeat" type="password" class="field" autocomplete="new-password" disabled></label>
+          <p class="account-status" id="login-error" role="alert" hidden></p>
+          <button type="submit" id="login-submit" class="primary">登录</button>
+        </form>
+        <button type="button" class="primary" id="retry" hidden>重试</button>
+        <noscript>请启用 JavaScript。 Please enable JavaScript.</noscript>
+      </div>
+    </div>
+    <a id="blukatt-credit" href="https://github.com/webber007/bluekatt-rag" target="_blank" rel="noopener noreferrer" hidden>
+      <span>基于 BluKatt 搭建</span>
+      <img src="/static/github.svg" width="15" height="15" alt="GitHub">
+    </a>
+  </section>
+  <aside id="sidebar">
+    <div class="brand"><img src="/static/mark.svg" alt="" width="36" height="36"><span data-brand>大蓝猫知识库</span>
+      <button class="icon-btn" id="close-side" data-icon="panel" aria-label="收起侧栏" title="收起侧栏"></button>
+    </div>
+    <button id="new" class="primary"><i data-icon="plus"></i>新建对话</button>
+    <section class="library" aria-label="知识库">
+      <h2 class="library-head"><i data-icon="folder"></i><span id="library-name">默认知识库</span><span id="count">0</span></h2>
+      <input type="file" id="files" accept=".txt,.md,.markdown,text/plain,text/markdown" multiple hidden>
+      <button id="upload">
+        <span><i data-icon="upload"></i>上传 TXT 或 Markdown</span>
+        <small>或拖放至此，单个文件 ≤ 5 MB</small>
+      </button>
+      <label class="doc-filter" hidden><i data-icon="search"></i><input id="doc-filter" type="search" placeholder="筛选文档和笔记" aria-label="按名称筛选文档和笔记"></label>
+      <div id="documents" class="list"></div>
+    </section>
+    <section class="history">
+      <h2><i data-icon="history"></i>历史对话</h2>
+      <div id="threads" class="list" data-empty="暂无历史对话"></div>
+    </section>
+    <div class="sidebar-bottom">
+      <button id="settings" aria-haspopup="dialog" aria-controls="preferences"><i data-icon="gear"></i>设置</button>
+      <div id="identity"><span id="avatar"></span><span id="who"></span></div>
+    </div>
+  </aside>
+  <button id="scrim" aria-label="关闭侧栏" tabindex="-1"></button>
+  <main>
+    <header>
+      <button class="icon-btn" id="open-side" data-icon="panel" aria-label="展开侧栏" title="展开侧栏"></button>
+      <span id="chat-heading">新建对话</span>
+      <div class="connection"><span class="light"></span><span id="status">正在连接知识库</span></div>
+    </header>
+    <div id="stage">
+      <section id="welcome">
+        <img src="/static/welcome.svg" alt="" width="224" height="146">
+        <h1>和你的文档聊聊天</h1>
+        <p id="hint">上传 TXT 或 Markdown 文档，让 AI 基于原文回答</p>
+        <div id="prompts">
+          <button data-prompt="请总结文档的主要内容，并标注信息来源。"><i data-icon="summary"></i>总结文档</button>
+          <button data-prompt="请提取文档要点，按重要程度分条列出。"><i data-icon="list"></i>提取要点</button>
+          <button data-prompt="请对比文档的主要观点，列出共识和差异。"><i data-icon="compare"></i>对比文档</button>
+        </div>
+      </section>
+      <section id="conversation" aria-label="对话内容" hidden></section>
+    </div>
+    <footer>
+      <div id="archived" hidden>这段对话属于其他知识库，仅可浏览记录。<button id="resume-new">新建对话</button></div>
+      <form id="composer">
+        <textarea id="question" aria-label="输入问题或知识" aria-describedby="composer-hint" rows="1" placeholder="输入问题，或用「记住：…」保存知识"></textarea>
+        <div class="tools">
+          <button type="button" id="attach" data-icon="clip" class="icon-btn" title="上传 TXT 或 Markdown 文档" aria-label="上传 TXT 或 Markdown 文档"></button>
+          <div class="scope-control">
+            <button type="button" id="scope" aria-expanded="false" aria-controls="options">
+              <i data-icon="library"></i><span>全部文档</span><i data-icon="down"></i>
+            </button>
+            <div id="options" hidden></div>
+          </div>
+          <button type="button" id="search" aria-label="查原文" title="在本地检索，不调用模型" hidden><i data-icon="search"></i><span>查原文</span></button>
+          <button type="button" id="save-note" title="将输入的文字保存为本地笔记"><i data-icon="bookmark"></i><span>存入知识库</span></button>
+          <div id="model-picker"><select id="model-choice" aria-label="选择模型"></select></div>
+          <button id="send" data-icon="up" type="submit" title="发送" aria-label="发送"></button>
+        </div>
+      </form>
+      <small id="footer-meta"><span id="composer-hint">回答由 AI 生成，请核对重要信息</span></small>
+    </footer>
+  </main>
+  <dialog id="preferences" aria-labelledby="preference-title">
+    <nav class="settings-nav" aria-label="设置">
+      <h2><i data-icon="gear"></i>设置</h2>
+      <button data-page="general"><i data-icon="palette"></i>外观与语言</button>
+      <button data-page="accounts"><i data-icon="person"></i>我的账号</button>
+      <button data-page="usage"><i data-icon="chart"></i>我的用量</button>
+      <button data-page="config" data-allow="chat models"><i data-icon="layers"></i>模型设置</button>
+      <button data-page="model-proxy" data-allow="models"><i data-icon="network"></i>模型代理</button>
+      <button data-page="libraries" data-allow="libraries"><i data-icon="folder"></i>知识库设置</button>
+      <button data-page="members" data-allow="users"><i data-icon="group"></i>成员权限</button>
+      <button data-page="usage-admin" data-allow="usage"><i data-icon="sliders"></i>用量管理</button>
+      <button data-page="mail" data-allow="users"><i data-icon="mail"></i>注册与邮件</button>
+      <button data-page="access-dialog" data-allow="api personal_api"><i data-icon="code"></i>开发接口</button>
+      <button data-page="guide"><i data-icon="help"></i>使用帮助</button>
+    </nav>
+    <div class="settings-main">
+      <div class="settings-head">
+        <h2 id="preference-title">外观与语言</h2>
+        <button type="button" data-close class="icon-btn" data-icon="x" aria-label="关闭"></button>
+      </div>
+      <div id="settings-body">
+        <section class="settings-page" id="general" hidden>
+          <form id="brand-form" hidden>
+            <div class="brand-profile">
+              <img alt="" id="brand-preview" width="72" height="72" src="/static/mark.svg">
+              <div>
+                <strong>知识库头像</strong>
+                <div class="picture-actions">
+                  <input type="file" id="brand-file" accept="image/png,image/jpeg,image/webp" hidden>
+                  <button type="button" id="change-picture"><i data-icon="upload"></i>上传头像</button>
+                  <button type="button" id="clear-picture">恢复默认头像</button>
+                </div>
+              </div>
+            </div>
+            <small>支持 JPG、PNG 和 WebP，最大 2 MB。将自动裁剪为正方形。</small>
+            <label for="brand-title">知识库标题</label>
+            <input id="brand-title" class="field" maxlength="48" autocomplete="off" placeholder="大蓝猫知识库">
+            <small>标题和头像会显示在登录页和所有成员的侧栏。标题留空时使用默认名称。</small>
+            <label for="brand-language">默认显示语言</label>
+            <select id="brand-language" class="field"><option value="zh">简体中文</option><option value="en">English</option></select>
+            <label class="attribution-row">
+              <span><strong id="attribution-label">显示底部署名</strong><small id="attribution-help">显示「基于 BluKatt 搭建」和 GitHub 图标。</small></span>
+              <input id="brand-attribution" type="checkbox" role="switch" aria-labelledby="attribution-label" aria-describedby="attribution-help" checked>
+            </label>
+            <div class="actions"><span id="brand-feedback" hidden role="status"></span><button type="submit" class="primary">保存更改</button></div>
+          </form>
+          <div class="language-row">
+            <div><strong>界面语言</strong><small>只影响当前浏览器。</small></div>
+            <button class="language" title="Switch to English" aria-label="Switch to English"><i data-icon="globe"></i><span>English</span></button>
+          </div>
+        </section>
+        <section id="accounts" class="settings-page" hidden></section>
+        <section id="model-proxy" class="settings-page" hidden></section>
+        <section id="usage" class="settings-page" hidden></section>
+        <section id="usage-admin" class="settings-page" hidden></section>
+        <section id="members" class="settings-page" hidden></section>
+        <section id="mail" class="settings-page" hidden></section>
+        <section id="guide" class="settings-page" hidden>
+          <p>1. 点击「上传 TXT 或 Markdown」或将文件拖入页面。可同时上传多份 .txt、.md 和 .markdown 文档，每份不超过 5 MB。支持 UTF-8、GBK、GB18030 和带 BOM 的 UTF-16 编码。</p>
+          <p>2. 在聊天框输入文字后点「存入知识库」，或输入「记住：公司每天上午 9 点上班」按 Enter 保存。Shift + Enter 可换行。笔记会自动索引，保存时不调用对话模型。</p>
+          <p>输入「修改：上午 9 点改为上午 10 点」可预览替换。输入「忘掉：上班时间」会列出候选项。只有确认后才会修改或删除。</p>
+          <p>3. 在「设置 → 模型设置」填写所选服务的密钥。发送消息前可以切换可用模型。使用本地 Ollama 无需密钥。点击「清除密钥」仅移除所选服务的浏览器密钥。</p>
+          <p>4. 在输入框下方选择检索范围，提问后可点击引用编号查看原文。长文总结采用抽样片段，建议针对具体章节追问。</p>
+          <p>5. 管理员在「设置 → 知识库设置」管理知识库。聊天页只能使用当前知识库，点文档名可限定检索范围。</p>
+          <p>源文件保存在本机，索引保存在 Qdrant 数据卷。直接修改本机文件后，在知识库管理中点「重建索引」。历史对话仅存于当前浏览器。</p>
+          <p id="diagnostics"></p>
+        </section>
+        <section id="config" class="settings-page" hidden>
+          <form id="key-form">
+            <label for="provider">模型服务</label>
+            <select id="provider"></select>
+            <label for="model-input">模型名称</label>
+            <input id="model-input" maxlength="160" autocomplete="off" spellcheck="false">
+            <p id="model-endpoint"></p>
+            <label for="key">API Key</label>
+            <div class="key-wrap">
+              <input type="password" id="key" placeholder="sk-…" autocomplete="off" maxlength="512" spellcheck="false">
+              <button type="button" id="reveal" data-icon="eye" class="icon-btn" title="显示密钥" aria-label="显示密钥"></button>
+            </div>
+            <p id="key-storage">各服务的密钥在此浏览器中分别加密保存。</p>
+            <p id="key-server" hidden>服务端已配置默认密钥，网页填写的密钥优先。</p>
+            <p id="key-error" role="alert" hidden></p>
+            <p>提问时，问题、近期对话和检索到的片段会发送给所选模型服务。<a id="get-key" href="https://platform.deepseek.com/api_keys" target="_blank" rel="noopener noreferrer">获取 API Key</a></p>
+            <div class="actions"><button type="button" id="forget" hidden>清除密钥</button><button class="primary" type="submit">保存</button></div>
+          </form>
+        </section>
+        <section id="access-dialog" class="settings-page" hidden>
+          <div class="access-modes" role="group" aria-label="连接方式">
+            <button id="access-rest" aria-pressed="true" aria-controls="rest-connection rest-setup">REST API</button>
+            <button id="access-mcp" aria-pressed="false" aria-controls="mcp-connection mcp-setup">MCP · AI Agent</button>
+          </div>
+          <div id="rest-connection">
+            <div class="access-row access-links">
+              <code id="api-base"></code>
+              <a href="/docs" target="_blank" rel="noopener noreferrer">接口文档</a>
+              <a href="/openapi.json" target="_blank" rel="noopener noreferrer">OpenAPI JSON</a>
+            </div>
+            <p>接口密钥适用于所有知识库。仅向可信应用提供所需的最低权限。</p>
+          </div>
+          <div id="mcp-connection" hidden>
+            <div class="access-row access-links">
+              <code id="mcp-url"></code>
+              <span>Streamable HTTP · Bearer</span>
+              <button id="copy-mcp-url"><i data-icon="copy"></i>复制地址</button>
+            </div>
+            <p>建议为每个 Agent 单独创建只读密钥，可列出、检索和读取所有知识库的资料。添加笔记需要「全部」权限。Agent 连接时无需网页登录或模型密钥。</p>
+          </div>
+          <form id="access-form">
+            <label>密钥名称<input class="field" id="access-name" placeholder="例如，笔记助手" autocomplete="off" required></label>
+            <label>权限<select class="field" id="access-scope">
+              <option value="read">只读 · 浏览和检索</option>
+              <option value="chat">问答 · 只读和模型问答</option>
+              <option value="write">全部 · 含问答、写入和删除</option>
+            </select></label>
+            <button class="primary" type="submit" id="access-create">创建密钥</button>
+            <small id="access-billing" hidden>调用模型问答可能产生费用。</small>
+          </form>
+          <div id="access-once" hidden>
+            <b>请立即保存密钥，完整内容只显示这一次。</b>
+            <code id="access-secret"></code>
+            <div class="access-row">
+              <button id="copy-secret"><i data-icon="copy"></i>复制密钥</button>
+              <button id="hide-secret">我已保存</button>
+            </div>
+          </div>
+          <p id="access-info" role="status" hidden></p>
+          <div id="access-list"></div>
+          <div id="rest-setup">
+            <div class="access-row">
+              <b>检索当前知识库</b>
+              <button id="copy-example"><i data-icon="copy"></i>复制示例</button>
+            </div>
+            <pre id="access-example"></pre>
+            <small>执行前，请将密钥存入环境变量 <code>BLUKATT_API_KEY</code>。</small>
+          </div>
+          <div id="mcp-setup" hidden>
+            <div class="access-row">
+              <select id="mcp-client" aria-label="MCP 客户端">
+                <option value="codex">Codex · config.toml</option>
+                <option value="claude">Claude Code · .mcp.json</option>
+              </select>
+              <button id="copy-mcp-config"><i data-icon="copy"></i>复制配置</button>
+            </div>
+            <pre id="mcp-config"></pre>
+            <small>将配置合并到客户端的配置文件中。启动客户端前，把接口密钥设为环境变量 <code>BLUKATT_API_KEY</code>。</small>
+          </div>
+        </section>
+        <section id="libraries" class="settings-page" hidden>
+          <p>所有成员在聊天页使用同一个知识库。切换后，新对话和上传内容都将使用该库。</p>
+          <div id="library-list"></div>
+          <p id="library-error" class="error" role="alert" hidden></p>
+          <div class="actions">
+            <button id="reindex" title="重新扫描所有知识库的源文件并重建索引"><i data-icon="refresh"></i>重建索引</button>
+            <button class="primary" id="add-library"><i data-icon="plus"></i>新建知识库</button>
+          </div>
+          <div id="managed-files">
+            <h3>当前知识库的内容</h3>
+            <div id="managed-list"></div>
+          </div>
+        </section>
+      </div>
+    </div>
+  </dialog>
+  <dialog id="name-library" aria-labelledby="name-title">
+    <form id="name-form">
+      <div class="dialog-top"><h2 id="name-title">新建知识库</h2><button type="button" data-close class="icon-btn" data-icon="x" aria-label="关闭"></button></div>
+      <label>知识库名称<input id="new-name" class="field" placeholder="例如，工作资料" autocomplete="off" required></label>
+      <p id="name-error" class="error" role="alert" hidden></p>
+      <div class="actions"><button type="button" data-close>取消</button><button type="submit" id="save-name" class="primary">创建</button></div>
+    </form>
+  </dialog>
+  <dialog id="document-editor" aria-labelledby="editor-title">
+    <form id="edit-form">
+      <div class="dialog-top"><h2 id="editor-title">查看和编辑</h2><button type="button" id="close-editor" class="icon-btn" data-icon="x" aria-label="关闭"></button></div>
+      <div class="editor-fields">
+        <label><span id="edit-label">文件名</span><input id="edit-name" class="field" required autocomplete="off"></label>
+        <label id="edit-destination">所属知识库<select id="edit-library" class="field"></select></label>
+      </div>
+      <p id="recovered" hidden>此内容由旧版检索片段恢复，可能与原文件有差异。请核对后再编辑。</p>
+      <textarea id="edit-text" class="field" aria-label="正文" spellcheck="false" required></textarea>
+      <div class="editor-meta"><span id="edit-count"></span><a id="download-doc" download><i data-icon="download"></i>下载已保存版本</a></div>
+      <p id="edit-error" class="error" role="alert" hidden></p>
+      <div class="actions"><button type="button" id="cancel-editor">取消</button><button type="submit" id="save-doc" class="primary">保存更改</button></div>
+    </form>
+  </dialog>
+  <dialog id="results" aria-labelledby="results-title">
+    <div class="dialog-top"><h2 id="results-title">本地检索</h2><button data-close class="icon-btn" data-icon="x" aria-label="关闭"></button></div>
+    <p id="searched"></p><div id="matches"></div>
+  </dialog>
+  <dialog id="confirm" aria-labelledby="confirm-title">
+    <h2 id="confirm-title">删除文档？</h2><p id="confirm-message"></p>
+    <div class="actions"><button data-close>取消</button><button id="remove">删除</button></div>
+  </dialog>
+  <div id="toast" role="status" hidden></div>
+  <div id="drop" hidden><i data-icon="upload"></i>松开以上传文档</div>
+</body>
+</html>

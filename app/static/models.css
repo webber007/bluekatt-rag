@@ -1,0 +1,49 @@
+#model-picker { min-width:0; max-width:190px; position:relative; display:flex; align-items:center }
+#model-picker::after {
+  content:""; position:absolute; right:10px; width:6px; height:6px; margin-top:-3px;
+  border:solid var(--mid); border-width:0 1.6px 1.6px 0; transform:rotate(45deg); pointer-events:none;
+}
+#model-choice {
+  appearance:none; background:transparent; border:0; border-radius:8px; color:var(--mid); cursor:pointer;
+  min-width:0; max-width:100%; padding:7px 25px 7px 9px;
+  font-family:inherit; font-size:13px; line-height:1.5; font-weight:500; text-overflow:ellipsis;
+}
+#model-choice:hover { color:var(--blue); background:var(--tint) }
+.model-tabs { display:flex; gap:20px; border-bottom:1px solid var(--rule); margin:0 0 18px }
+.model-tabs:empty { display:none }
+.model-tabs button {
+  font-size:14px; color:var(--mid); font-weight:550; padding:5px 0 9px;
+  margin-bottom:-1px; border-bottom:2px solid transparent;
+}
+.model-tabs button[aria-pressed="true"] { color:var(--blue); border-color:currentColor }
+#config select, #model-input, #custom-base-url {
+  display:block; width:100%; min-width:0; height:41px; color:var(--ink); background:white;
+  border:1px solid #d3dbea; border-radius:9px; margin:6px 0 0; padding:0 10px;
+  font:inherit; font-weight:400; text-overflow:ellipsis;
+}
+#config select { cursor:pointer }
+#config select:focus, #model-input:focus, #custom-base-url:focus { border-color:var(--blue) }
+#config #model-endpoint { font-size:12px; margin:6px 0 16px; overflow-wrap:anywhere }
+#config #key-error, #config #allow-status { color:#27715e }
+#config #key-error.error, #config #allow-status.error { color:#b73b45 }
+#config .actions { margin-top:15px; flex-wrap:wrap }
+#config .actions .primary:disabled { cursor:default; opacity:.55 }
+#allow-form { display:flex; flex-wrap:wrap; align-items:end; gap:12px; margin-bottom:16px }
+#allow-form label { flex:1 1 140px; min-width:0 }
+#allow-form label[for="model-input"] { flex:2 1 185px }
+#allow-form button { font-size:14px; height:41px; border-radius:9px; padding:0 15px }
+#custom-endpoint { display:flex; flex:1 0 100%; flex-wrap:wrap; align-items:end; gap:6px 10px; min-width:0 }
+#custom-endpoint small { flex-basis:100%; color:var(--mid); font-size:12px }
+#custom-endpoint button { color:var(--blue); background:var(--pale) }
+#allowed-models { list-style:none; padding:0; margin:0 }
+#allowed-models li { display:flex; align-items:center; justify-content:space-between; gap:16px;
+  padding:10px 0; border-top:1px solid var(--rule); font-size:14px; overflow-wrap:anywhere }
+#allowed-models small { display:block; color:var(--mid); font-size:12px }
+#allowed-models button { color:#b73b45; font-size:13px; padding:6px 0 6px 8px }
+#allowed-models button:disabled { color:var(--quiet) }
+@media (max-width:1060px) { #model-picker { max-width:145px } }
+@media (max-width:640px) {
+  #model-picker { max-width:110px }
+  #model-choice { font-size:12px; padding:6px 18px 6px 4px }
+  #model-picker::after { right:6px }
+}

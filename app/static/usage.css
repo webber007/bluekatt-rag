@@ -1,0 +1,117 @@
+#usage, #usage-admin {
+  font-variant-numeric:tabular-nums;
+  container-type:inline-size;
+}
+.usage-tabs { gap:18px; margin-bottom:14px }
+.usage-tabs button:last-child { margin-left:auto; font-size:13px; font-weight:450 }
+.usage-tabs button:hover, .usage-pager button:enabled:hover { color:var(--blue) }
+.usage-view p, .usage-notice { font-size:13px; margin:10px 0; line-height:1.6 }
+.usage-notice { color:#19745d }
+.usage-notice.error, .usage-label small.error { color:#b73543 }
+.usage-view .field { margin:0; padding:7px 9px; height:37px; font-size:14px }
+.usage-line { display:flex; align-items:center; gap:12px; min-width:0 }
+.usage-line > * { overflow-wrap:anywhere }
+.usage-label { flex:1; min-width:0; color:var(--ink); font-weight:500 }
+.usage-label small, .usage-stats small { display:block; font-size:12px; font-weight:400; color:var(--mid); margin-top:3px }
+.usage-view .actions { margin-top:16px }
+.usage-stats {
+  display:grid; grid-template-columns:1fr 1.2fr .82fr; gap:15px;
+  border-bottom:1px solid var(--rule); margin:20px 0 12px; padding-bottom:18px;
+}
+.usage-stats dt { color:var(--mid); font-size:13px }
+.usage-stats dd { font-size:23px; line-height:1.4; font-weight:620; letter-spacing:-.02em; margin:4px 0 0; overflow-wrap:anywhere }
+.usage-stats div:first-child dd { color:#245ad2 }
+.usage-chart { margin:16px 0 0 }
+.usage-chart h3 { margin:0; font-size:15px; font-weight:600 }
+.usage-chart #usage-days { width:auto; font-size:13px; margin-left:auto; cursor:pointer; height:34px }
+.usage-legend, .usage-detail { color:var(--mid); font-size:12px; flex-wrap:wrap; gap:4px 15px }
+.usage-legend { margin-top:6px }
+.usage-in::before, .usage-out::before {
+  content:""; width:9px; height:9px; margin-right:6px;
+  background:#4275ed; display:inline-block; border-radius:2px;
+}
+.usage-out::before { background:#99baff }
+.usage-bars {
+  display:flex; align-items:stretch; position:relative; height:149px; margin:15px 12px 34px 0;
+  background:linear-gradient(var(--rule) 1px,transparent 1px) 0 0 / 100% 50%;
+  border-bottom:1px solid #d7e0f0;
+}
+.usage-axis {
+  display:flex; flex-direction:column; justify-content:space-between; align-items:end;
+  margin:-8px 0 -9px; padding-right:10px; background:white; font-size:11px; color:#6c7b94;
+}
+.usage-empty { position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); padding:4px 12px; background:#fff; color:var(--mid); font-size:13px; pointer-events:none; white-space:nowrap }
+.usage-bars button {
+  flex:1; min-width:0; padding:0; position:relative; align-items:flex-end; border-radius:4px 4px 0 0;
+}
+.usage-bars button[aria-pressed="true"] { background:#406cea0c }
+.usage-bars button small {
+  position:absolute; top:100%; left:50%; transform:translateX(-50%);
+  color:#65718a; margin-top:6px; font-size:11px; font-weight:400; white-space:nowrap;
+}
+.usage-bars button:last-child small { left:auto; right:max(0px,50% - 1.3em); transform:none }
+.usage-bars button[aria-pressed="true"] small { color:#245ad2; font-weight:600 }
+.usage-stack { display:block; position:relative; width:min(65%,34px); border-radius:4px 4px 0 0; background:#4275ed; overflow:hidden }
+.usage-stack span { display:block; background:#99baff }
+.usage-bars [aria-pressed=true] .usage-stack { filter:saturate(1.28) brightness(.88) }
+.usage-detail { display:flex; align-items:center; border-top:1px solid var(--rule); padding-top:12px }
+.usage-detail strong { font-size:14px; color:var(--ink); margin-right:auto }
+.usage-keys .usage-line, .usage-logs .usage-line, .usage-defaults .usage-line,
+.usage-models .usage-line, .usage-users .usage-line { border-bottom:1px solid var(--rule); padding:11px 0 }
+.usage-keys .usage-line { display:grid; grid-template-columns:1.5fr .8fr .7fr 1fr; font-size:13px }
+.usage-keys .usage-line > :not(:first-child) { text-align:right }
+.usage-keys .usage-line:first-child, .usage-users .usage-line:first-child { font-size:12px; color:var(--mid) }
+.usage-logs .usage-line { justify-content:space-between; font-size:13px; padding:9px 0 }
+.usage-logs .usage-label:last-child { text-align:right; flex:0 1 auto; max-width:45% }
+.usage-pager { justify-content:space-between; padding-top:12px; font-size:13px; color:var(--mid) }
+.usage-pager button { padding:5px; color:var(--blue) }
+.usage-pager button:disabled { color:var(--quiet) }
+.usage-check { width:16px; height:16px; flex:none; margin:0; accent-color:var(--blue); cursor:pointer }
+.usage-sync { display:flex; align-items:start; margin-top:17px; gap:10px; font-size:13px; color:var(--mid); cursor:pointer; font-weight:400 }
+.usage-sync input { margin-top:2px }
+.usage-amount { text-align:right; max-width:152px; appearance:textfield }
+.usage-amount::-webkit-inner-spin-button, .usage-amount::-webkit-outer-spin-button { appearance:none; margin:0 }
+.usage-models .usage-amount { max-width:96px }
+.usage-none { font-size:13px; color:var(--mid) }
+.usage-gift { gap:9px }
+#usage-filter { flex:1; min-width:0 }
+#usage-grant { padding:8px 15px; font-size:14px; height:37px; border-radius:9px }
+.usage-users .usage-line {
+  display:grid; grid-template-columns:17px minmax(0,1fr) 152px 56px 56px;
+  padding:9px 2px; gap:7px 12px;
+}
+.usage-users .usage-line:first-child { text-align:center }
+.usage-users .usage-line:first-child :nth-child(2) { text-align:left }
+.usage-users .usage-switch { justify-self:center }
+.usage-mobile-balance { font-size:0; min-width:0 }
+.usage-user-form .actions { position:sticky; bottom:-1px; background:white; padding-top:8px }
+@container (max-width:480px) {
+  .usage-tabs { gap:12px }
+  .usage-tabs button { font-size:13px }
+  .usage-stats { grid-template-columns:1fr 1fr; gap:12px; margin-top:12px; padding-bottom:13px }
+  .usage-stats div:nth-child(2) { grid-row:2; grid-column:1/-1 }
+  .usage-stats dd { font-size:19px }
+  .usage-gift { flex-wrap:wrap }
+  #usage-filter { flex:1 1 100% }
+  .usage-gift .usage-amount { flex:1; max-width:none }
+  .usage-users .usage-line { grid-template-columns:17px minmax(0,1fr) 44px 44px; gap:8px }
+  .usage-users .usage-line:first-child :nth-child(3) { display:none }
+  .usage-mobile-balance {
+    grid-column:2/-1; grid-row:2; font-weight:400; color:var(--mid); font-size:12px;
+    display:flex; align-items:center; justify-content:space-between; gap:8px;
+  }
+  .usage-users .usage-line .usage-switch[name=statistics] { grid-area:1 / 3 }
+  .usage-users .usage-line .usage-switch[name=limited] { grid-area:1 / 4 }
+  .usage-defaults .usage-line { flex-wrap:wrap }
+  .usage-defaults .usage-label { flex-basis:108px }
+  .usage-keys .usage-line { font-size:12px; gap:6px; grid-template-columns:1.5fr .76fr .55fr .82fr }
+  .usage-logs .usage-label { font-size:12px }
+  .usage-models .usage-amount { max-width:78px }
+  .usage-bars { margin-right:14px; height:132px }
+  .usage-bars button small, .usage-axis { font-size:10px }
+  .usage-legend, .usage-detail { gap:4px 9px }
+}
+@container (max-width:350px) {
+  .usage-tabs { gap:9px }
+  .usage-tabs button, .usage-tabs button:last-child { font-size:12px }
+}

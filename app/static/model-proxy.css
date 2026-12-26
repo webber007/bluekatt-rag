@@ -1,0 +1,20 @@
+#model-proxy p, #model-proxy small { display:block; color:var(--mid); font-size:13px; line-height:1.6 }
+#model-proxy small { margin-top:6px; font-weight:400 }
+#model-proxy label { display:block; min-width:0 }
+#model-proxy select, #model-proxy input:not([type=checkbox]) {
+  display:block; width:100%; min-width:0; height:39px; margin:5px 0 0;
+  color:var(--ink); background:white; border:1px solid #d3dbea; border-radius:9px;
+  padding:0 10px; font:inherit; font-weight:400; text-overflow:ellipsis;
+}
+#model-proxy input::placeholder { color:var(--quiet); font-size:13px }
+#model-proxy input:focus, #model-proxy select:focus { border-color:var(--blue) }
+#model-proxy #proxy-toggle {
+  display:flex; align-items:center; gap:9px; margin:14px 0 16px; cursor:pointer;
+}
+#proxy-enabled { accent-color:var(--blue); margin:0; width:17px; height:17px; cursor:pointer }
+#proxy-credentials { display:flex; flex-wrap:wrap; gap:12px; margin-top:16px }
+#proxy-credentials label { flex:1 1 170px }
+#model-proxy .actions { margin-top:20px; padding-top:16px; border-top:1px solid var(--rule); flex-wrap:wrap }
+#model-proxy #proxy-clear { color:#b43c48; margin-right:auto }
+#model-proxy #proxy-status { margin:10px 0 0; color:#20735f; text-align:right }
+#model-proxy #proxy-status.error { color:#b43c48 }

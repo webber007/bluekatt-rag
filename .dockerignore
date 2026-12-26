@@ -1,0 +1,19 @@
+# Only copy the API source, static resources, scripts and notices into the image.
+**
+!app/*.py
+!app/static/*.css
+!app/static/*.js
+!app/static/*.svg
+!app/static/index.html
+!scripts/*.py
+!requirements.txt
+!LICENSE
+!NOTICE
+!THIRD_PARTY.md
+**/__pycache__/
+**/*.pyc
+**/.env*
+**/*.sqlite*
+**/*.key
+**/*.pem
+**/.DS_Store

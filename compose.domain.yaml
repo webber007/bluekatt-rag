@@ -1,0 +1,37 @@
+# Optional overlay. scripts/install.py creates the private files first.
+services:
+  api:
+    env_file:
+      - ./.deploy/runtime.env
+      - ./.deploy/setup.env
+  nginx:
+    image: nginx:1.30.9-alpine
+    entrypoint: ["/bin/sh", "/opt/blukatt/nginx.sh"]
+    restart: unless-stopped
+    env_file: ./.deploy/runtime.env
+    depends_on:
+      api:
+        condition: service_healthy
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./deploy:/opt/blukatt:ro
+      - ./.deploy/manual:/manual:ro
+      - ./.deploy/letsencrypt:/etc/letsencrypt:ro
+      - ./.deploy/webroot:/var/www/acme:ro
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/ready"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+  certbot:
+    profiles: [acme]
+    image: certbot/certbot:v5.12.1
+    entrypoint: ["/bin/sh", "/opt/blukatt/renew.sh"]
+    restart: unless-stopped
+    env_file: ./.deploy/acme.env
+    volumes:
+      - ./deploy:/opt/blukatt:ro
+      - ./.deploy/letsencrypt:/etc/letsencrypt
+      - ./.deploy/webroot:/var/www/acme

@@ -1,0 +1,22 @@
+export const modelMessages = {
+  "个人密钥": "Personal keys",
+  "可用模型": "Allowed models",
+  "所有成员只能选用下列模型。添加或移除立即生效，不会共享个人密钥。": "Members can choose from the models below. Changes take effect immediately. Personal keys stay private.",
+  "保存并选用": "Save and use",
+  "添加模型": "Add model",
+  "模型 ID": "Model ID",
+  "更新地址": "Update URL",
+  "自定义服务地址": "Custom base URL",
+  "填写兼容 OpenAI 的基础地址。修改后，所有自定义模型将使用新地址，原密钥不会转发。": "Enter an OpenAI-compatible base URL. Changes affect all custom models. Saved keys won’t be sent to a new URL.",
+  "已更新自定义服务地址。": "Custom base URL updated.",
+  "请输入有效的 HTTP 或 HTTPS 地址，不要包含密码、参数或密钥。": "Enter a valid HTTP or HTTPS URL without passwords, query parameters or keys.",
+  "模型服务尚未启用。": "This provider isn’t enabled.",
+  "已添加模型 {name}": "Added {name}",
+  "已移除模型 {name}": "Removed {name}",
+  "至少保留一个可用模型。": "Keep at least one model available.",
+  "最多可添加 50 个模型。": "You can enable up to 50 models.",
+  "这个模型已在列表中。": "This model is already on the list.",
+  "无法更新可用模型，请检查模型名称和权限后重试。": "Couldn’t update the list. Check the model name and your permissions, then try again.",
+  "暂无可用模型": "No available models",
+  "请先选择对话模型。": "Choose a model to start chatting."
+};

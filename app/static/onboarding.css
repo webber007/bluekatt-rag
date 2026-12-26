@@ -1,0 +1,78 @@
+.installing .gate-center { padding:86px 18px max(30px,7vh,env(safe-area-inset-bottom)) }
+.installing .setup-panel { width:min(100%,552px); padding:38px 42px 34px }
+.setup-panel .mascot { width:175px; height:auto; bottom:calc(100% - 11px) }
+.setup-progress {
+  list-style:none; margin:0 0 26px; padding:0; display:flex; align-items:center; gap:13px;
+}
+.setup-progress li {
+  display:flex; align-items:center; color:#697c9a; font-size:13px; font-weight:500; gap:7px;
+}
+.setup-progress li:not(:last-child) { flex:1 }
+.setup-progress li:not(:last-child)::after {
+  content:""; height:1px; flex:auto; background:#dbe5f5; margin-left:5px;
+}
+.setup-progress li.done::after { background:#8db1ff }
+.setup-progress b {
+  display:grid; place-items:center; width:23px; height:23px;
+  background:#eef3fb; border-radius:50%; font-size:12px; font-weight:600;
+}
+.setup-progress li[aria-current] { font-weight:600; color:#2859d1 }
+.setup-progress li[aria-current] b { background:var(--blue); color:white }
+.setup-progress .done b { background:#e7f0ff; color:#275bd4 }
+#onboarding #gate-title, #onboarding #gate-caption { text-align:left }
+#onboarding #gate-title { font-size:24px; outline:none }
+#onboarding #gate-caption { margin-top:7px; text-wrap:pretty }
+#onboarding section, #onboarding .setup-pair { display:grid; gap:16px; grid-template-columns:minmax(0,1fr) }
+#onboarding section { margin-top:22px }
+#onboarding .setup-pair { grid-template-columns:1fr 1fr }
+#onboarding label, #onboarding legend { display:block; font-size:14px; font-weight:550; min-width:0 }
+#onboarding small { display:block; font-size:13px; font-weight:400; color:#65748e; margin-top:6px; overflow-wrap:anywhere }
+#onboarding .field { height:42px; font-size:15px; margin:6px 0 0; padding:8px 12px; min-width:0 }
+#onboarding select { cursor:pointer; text-overflow:ellipsis }
+#onboarding .field::placeholder { color:#8291aa; font-size:14px }
+#onboarding fieldset, #onboarding legend { padding:0; margin:0; min-width:0; border:0 }
+.setup-languages { margin-top:6px; display:grid; grid-template-columns:1fr 1fr; background:#eff3f9; border-radius:10px; padding:4px }
+.setup-languages button { font-size:14px; height:34px; border-radius:7px; color:#566781 }
+.setup-languages [aria-pressed=true] { color:#2658d4; background:white; box-shadow:0 1px 4px #162e5b1a; font-weight:600 }
+.setup-logo { display:flex; align-items:center; gap:18px; font-size:14px }
+#setup-preview { border-radius:18px; object-fit:cover; background:#eff5ff; flex:none }
+#setup-upload { color:#2859d1; padding:6px 12px; border:1px solid #c8d9fa; border-radius:8px }
+#setup-upload:hover { background:var(--pale) }
+#setup-reset { color:#546176; margin-left:10px; font-size:13px }
+#setup-reset:hover, #setup-back:hover, #setup-skip:hover { color:var(--blue) }
+#onboarding #setup-key-help { margin-top:-9px }
+.setup-actions { display:flex; align-items:center; gap:16px; margin-top:26px; font-size:14px }
+.setup-actions button { min-height:42px; color:var(--mid) }
+.setup-actions #setup-next { padding:8px 23px; min-width:112px; border-radius:10px; color:white; font-weight:550 }
+.setup-actions #setup-back { margin-right:auto }
+#onboarding[data-step="1"] #setup-next { margin-left:auto }
+@media (max-height:780px) {
+  .installing .gate-center { padding-block:62px max(22px,env(safe-area-inset-bottom)) }
+  .installing .setup-panel { padding-block:30px 26px }
+  .setup-panel .mascot { width:134px; bottom:calc(100% - 8px) }
+  .setup-progress { margin-bottom:19px }
+  #onboarding section { margin-top:17px; gap:13px }
+  .setup-actions { margin-top:20px }
+}
+@media (max-width:520px) {
+  .installing .gate-center { padding-inline:12px }
+  .installing .setup-panel { padding-inline:22px }
+  #onboarding #gate-title { font-size:22px }
+  #onboarding .setup-pair { grid-template-columns:minmax(0,1fr); gap:13px }
+  #onboarding .field { font-size:16px }
+  .setup-progress { gap:8px }
+  .setup-progress li { font-size:12px; gap:5px }
+  .setup-progress li:not(:last-child)::after { margin-left:0 }
+  .setup-logo { gap:12px }
+  #setup-preview { width:58px; height:58px; border-radius:15px }
+  .setup-actions { font-size:13px; gap:12px }
+  .setup-actions #setup-next { min-width:84px; padding-inline:14px }
+}
+@media (max-width:385px) {
+  .installing .setup-panel { padding-inline:17px }
+  .setup-progress { gap:6px }
+  .setup-progress li { font-size:11px; gap:4px }
+  .setup-progress b { width:20px; height:20px; font-size:11px }
+  .setup-actions button { flex-shrink:1 }
+  #setup-reset { margin-left:6px; font-size:12px }
+}
