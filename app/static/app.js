@@ -35,7 +35,6 @@ const icons = {
   summary: '<path d="M14 20H6a2 2 0 0 1-2-2V5q0-2 2-2h8l5 5v3M14 3v5h5M8 9h2M8 13h4M18 13q.5 3.5 4 4-3.5.5-4 4-.5-3.5-4-4 3.5-.5 4-4Z"/>',
   list: '<path d="M10 6h10M10 12h10M10 18h10M4 5l1 1.3L7 4M4 12l1 1.3L7 11M4 19l1 1.3L7 18"/>',
   compare: '<rect x="3" y="4" width="7" height="16" rx="1.5"/><rect x="14" y="4" width="7" height="16" rx="1.5"/><path d="M5.7 8h1.6M16.7 8h1.6"/>',
-  clip: '<path d="m21 11-9 9A6 6 0 0 1 3.5 11.5l9-9A4 4 0 0 1 18 8L9 17a2 2 0 1 1-3-3l8-8"/>',
   bookmark: '<path d="M6 3h12a1 1 0 0 1 1 1v17l-7-4-7 4V4a1 1 0 0 1 1-1ZM12 7v6m-3-3h6"/>',
   library: '<path d="M4 4v16M8 4v16M12 7v13m3-15 5 14"/>',
   down: '<path d="m6 9 6 6 6-6"/>',
@@ -74,10 +73,13 @@ function button(label, name, action, cls = "icon-btn") {
 }
 let toastTimer;
 function notify(message) {
-  $("#toast").textContent = message;
-  $("#toast").hidden = false;
+  const toast = $("#toast"), notice = $("#library-notice");
+  const target = $("#preferences").open && !$("#libraries").hidden ? notice : toast;
+  toast.hidden = notice.hidden = true;
+  target.textContent = message;
+  target.hidden = false;
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => $("#toast").hidden = true, 3500);
+  toastTimer = setTimeout(() => target.hidden = true, 5000);
 }
 function readStorage(store, key, fallback) {
   try { return JSON.parse(window[store].getItem(storageKey(key))) ?? fallback; }
@@ -92,11 +94,14 @@ const models = initModels({notify, icon, openSettings});
 const listAllowed = ["search","edit","delete"].some(can);
 const canCompose = ["chat","search","upload"].some(can);
 $(".library").hidden = !listAllowed && !can("upload");
-$("#upload").hidden = $("#attach").hidden = $("#save-note").hidden = !can("upload");
+const upload = $("#upload");
+upload.hidden = !can("upload");
 $("#prompts").hidden = !can("chat");
 $("#composer").hidden = !canCompose;
 $("#composer-hint").hidden = !canCompose;
-$(".scope-control").hidden = !listAllowed || !(can("chat") || can("search"));
+for (const control of document.querySelectorAll("#composer [data-allow]")) {
+  control.hidden = !can(control.dataset.allow);
+}
 if (!can("upload")) input.placeholder = can("chat") ? t("输入问题") : t("输入检索内容");
 if (!can("chat") && can("upload") && !can("search")) input.placeholder = t("输入笔记内容");
 if (!canCompose) $("#welcome h1").textContent = t("欢迎使用知识库");
@@ -183,6 +188,7 @@ function confirmAction(title, message, action, label = t("删除")) {
 function row(name, symbol, active, open, remove, detail, edit) {
   const container = el("div", "row" + (active ? " active" : ""));
   const item = button(name, symbol, open, "item");
+  item.disabled = !open;
   const text = el("span", "", name);
   if (detail) text.append(el("small", "", detail));
   item.append(text);
@@ -202,9 +208,9 @@ document.addEventListener("keydown", e => {
   if (e.key === "Escape" && !$("dialog[open]")) { showScope(false); dismissSide(); }
 });
 
-const viewDocument = libraryDialogs({
+const {viewDocument, renderLibraries} = libraryDialogs({
   $, el, button, notify, request, confirmAction, refreshStatus,
-  state: () => ({libraries, active:libraryId, docs}), reload: loadDocuments, canSwitchLanguage
+  state: () => ({libraries, active:libraryId}), reload: loadDocuments, canSwitchLanguage
 });
 if ($("#model-proxy")) initModelProxy();
 initUsage();
@@ -217,33 +223,23 @@ function chooseScope(id) {
   drawDocuments();
   input.focus();
 }
-function drawDocuments() {
-  const active = libraries.find(lib => lib.id === libraryId);
-  const name = displayName(active?.name || "默认知识库");
-  if (active && listAllowed) active.count = docs.length;
-  $("#library-name").textContent = name;
-  $("#save-note").title = t("将输入的文字保存到「{name}」", {name});
-  $("#attach").title = t("上传 TXT 或 Markdown 文档至「{name}」", {name});
-  $("#count").textContent = docs.length;
-  $("#count").hidden = !listAllowed;
+function drawScope() {
+  // A saved chat may predate a change to the member's search permission.
+  if (!can("search")) {
+    selected = null;
+    return;
+  }
   const choices = [{id:null,filename:t("全部文档"),symbol:"library"}, ...docs,
                    {id:"chat",filename:t("直接对话"),symbol:"chat"}];
   if (!can("chat")) choices.pop();
   const chosen = choices.find(d => d.id === selected);
   if (!chosen) selected = null;
   const scope = chosen || choices[0];
-  $("#search").hidden = !can("search") || !docs.length || selected === "chat";
+  $("#search").hidden = !docs.length || selected === "chat";
   const scopeName = displayName(scope.filename);
   $("#scope span").textContent = scopeName;
-  $("#scope").title = name + " · " + scopeName;
+  $("#scope").title = scopeName;
   icon($("#scope i"), scope.symbol || "file");
-  $("#hint").textContent = selected === "chat" ? t("直接与模型对话，本轮不检索知识库") :
-    !docs.length ? t("上传 TXT 或 Markdown 文档，或直接在聊天框保存笔记") :
-    selected ? t("提问时将检索《{name}》，点击引用可查看原文", {name:scopeName}) :
-    t("提问时将检索「{name}」中的 {items}，点击引用可查看原文", {name, items:t(docs.length === 1 ? "1 份内容" : "{count} 份内容", {count:docs.length})});
-  if (!canCompose) $("#hint").textContent = t("请联系管理员开通所需权限。");
-  else if (!can("chat")) $("#hint").textContent = can("search") ? t("输入关键词，查找知识库中的原文。") : t("上传文档或保存笔记");
-  else if (!listAllowed || (!docs.length && !can("upload"))) $("#hint").textContent = t("输入问题，基于当前知识库获取回答。");
   $("#options").replaceChildren(...choices.map(d => {
     const label = displayName(d.filename);
     const btn = button(label, d.symbol || "file", () => chooseScope(d.id), d.id === selected ? "active" : "");
@@ -251,6 +247,22 @@ function drawDocuments() {
     if (d.id === selected) btn.append(icon(el("i"), "check"));
     return btn;
   }));
+  return scopeName;
+}
+function drawDocuments() {
+  const active = libraries.find(lib => lib.id === libraryId);
+  if (active && listAllowed) active.count = docs.length;
+  $("#library-name").textContent = displayName(active?.name || "默认知识库");
+  $("#count").textContent = docs.length;
+  $("#count").hidden = !listAllowed;
+  if (!$("#libraries").hidden && can("libraries")) renderLibraries();
+  const scopeName = drawScope();
+  $("#hint").textContent = selected === "chat" ? t("直接与模型对话，本轮不检索知识库") :
+    !scopeName || !docs.length ? t("输入问题，基于当前知识库获取回答。") :
+    selected ? t("提问时将检索《{name}》，点击引用可查看原文", {name:scopeName}) :
+    t("回答会标注引用，点击引用可查看原文。");
+  if (!canCompose) $("#hint").textContent = t("请联系管理员开通所需权限。");
+  else if (!can("chat")) $("#hint").textContent = can("search") ? t("输入关键词，查找知识库中的原文。") : t("输入笔记内容");
   if (docs.length < 4) $("#doc-filter").value = "";
   $(".doc-filter").hidden = docs.length < 4;
   drawRows();
@@ -261,10 +273,10 @@ function passageCount(count) {
 function drawRows() {
   const query = $("#doc-filter").value.trim().toLowerCase();
   const visible = docs.filter(d => displayName(d.filename).toLowerCase().includes(query));
-  $("#documents").replaceChildren(...visible.map(d => row(displayName(d.filename), d.kind === "note" ? "list" : "file", d.id === selected,
-    () => !can("chat") && (can("search") || can("edit")) ? viewDocument(d) : chooseScope(d.id === selected ? null : d.id),
+  $("#documents").replaceChildren(...visible.map(d => row(displayName(d.filename), d.kind === "note" ? "list" : "file", false,
+    can("search") || can("edit") ? () => viewDocument(d) : null,
     can("delete") ? () => removeDocument(d) : null, (d.recovered ? t("旧版恢复") : d.size < 1024 ? d.size + " B" : (d.size / 1024).toFixed(1) + " KB") + " · " + passageCount(d.chunks),
-    can("search") || can("edit") ? () => viewDocument(d) : null
+    can("edit") ? () => viewDocument(d) : null
   )));
   if (query && !visible.length) $("#documents").append(el("div", "no-match", t("没有匹配的内容")));
 }
@@ -361,9 +373,13 @@ async function localSearch(action = "") {
   } catch (error) { notify(error.message); }
   finally { $("#search").disabled = false; }
 };
+function canUploadHere() {
+  return can("upload") && libraryId && !upload.disabled && $("#preferences").open && !$("#libraries").hidden && !$("#libraries").inert;
+}
 async function uploadFiles(files) {
-  if (!can("upload") || !libraryId || !files.length || uploading || savingNote) return;
+  if (!canUploadHere() || !files.length) return;
   uploading = true;
+  $("#library-notice").hidden = true;
   const library = libraryId;
   syncSend();
   const hint = $("#upload small");
@@ -389,7 +405,7 @@ async function uploadFiles(files) {
   const stats = [added && t(added === 1 ? "已导入 1 份文档" : "已导入 {count} 份文档", {count:added}),
     dupes && t(dupes === 1 ? "已跳过 1 份重复文档" : "已跳过 {count} 份重复文档", {count:dupes}), errors[0]].filter(Boolean);
   notify(stats.join(isEnglish ? ", " : "，"));
-  if (!errors.length) { dismissSide(); input.focus(); }
+  if (added) $("#documents").scrollTop = 0;
   refreshStatus();
 }
 $("#files").onchange = e => {
@@ -397,17 +413,26 @@ $("#files").onchange = e => {
   e.target.value = "";
   uploadFiles(files);
 };
-$("#upload").onclick = $("#attach").onclick = () => $("#files").click();
+upload.onclick = () => $("#files").click();
 document.addEventListener("dragover", e => {
   if (!e.dataTransfer.types.includes("Files")) return;
   e.preventDefault();
-  if (can("upload") && !$("dialog[open]")) $("#drop").hidden = false;
+  const allowed = upload.contains(e.target) && canUploadHere();
+  e.dataTransfer.dropEffect = allowed ? "copy" : "none";
+  upload.classList.toggle("dragging", allowed);
 });
-document.addEventListener("dragleave", e => { if (!e.relatedTarget) $("#drop").hidden = true; });
+upload.addEventListener("dragleave", e => {
+  if (!upload.contains(e.relatedTarget)) upload.classList.remove("dragging");
+});
+$("#libraries").addEventListener("settingsclose", () => {
+  upload.classList.remove("dragging");
+  $("#library-notice").hidden = true;
+});
 document.addEventListener("drop", e => {
+  if (!e.dataTransfer.types.includes("Files")) return;
   e.preventDefault();
-  $("#drop").hidden = true;
-  if (!$("dialog[open]")) uploadFiles([...e.dataTransfer.files]);
+  upload.classList.remove("dragging");
+  if (upload.contains(e.target)) uploadFiles([...e.dataTransfer.files]);
 });
 
 function saveHistory() {
@@ -553,8 +578,7 @@ function syncSend() {
     manage ? t("按 Enter 在本地查找候选项，确认后才会更改") :
     command ? t("按 Enter 存入知识库，保存时不调用模型") : t("回答由 AI 生成，请核对重要信息");
   $("#save-note").disabled = !!running || uploading || savingNote;
-  $("#attach").disabled = uploading || savingNote;
-  $("#upload").disabled = uploading || savingNote;
+  upload.disabled = uploading || savingNote;
   $("#model-choice").disabled = !!running || !$("#model-choice").options.length;
   if (!can("chat") && can("search") && !command) $("#composer-hint").textContent = t("按 Enter 查找原文");
   send.disabled = !running && (uploading || savingNote || !draft || !libraryId);

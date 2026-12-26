@@ -39,7 +39,7 @@ Follow the [MCP guide](docs/MCP.md) to create a temporary `read` key on the test
 1. 在「外观与语言」修改标题、头像和默认语言，核对登录页与侧栏。验证个人语言偏好优先，再用新浏览器配置检查默认语言。已有管理员时不应再次出现向导。另用干净实例完成模型选择，检查只发布所选模型，安装请求中没有模型密钥。
 2. 用虚构邮箱提交注册申请，确认审批前登录被拒绝。在「成员权限」批准申请，只授予检索权限。检查界面和后端均拒绝上传、删除和管理操作。改权后确认旧会话失效。
 3. 邮件自动化测试应模拟 SMTP。检查错误码、过期、重发冷却、重复验证及注册模式切换。「注册与邮件 → 发送测试邮件」会真实发信，手动联调时先征得收件人同意并核对地址。
-4. 用示例文档检查上传与检索。在「知识库设置」切换当前库，打开旧历史应为只读。在「模型设置 → 可用模型」添加并移除测试模型，确认发送按钮旁的选项同步变化，网页和 REST 均拒绝已移除的模型。
+4. 确认聊天侧栏不显示知识库名称、文档数量或上传框。在「设置 → 知识库设置」分别测试点击和拖放上传，回到聊天框限定文档范围并检索。在「知识库设置」切换当前库，打开旧历史应为只读。在「模型设置 → 可用模型」添加并移除测试模型，确认发送按钮旁的选项同步变化，网页和 REST 均拒绝已移除的模型。
 5. 分别用个人和全库密钥调用 REST 与 MCP。切库后省略 `library_id`，确认个人密钥跟随当前库、全库密钥仍使用 `default`。检查个人密钥显式跨库访问失败。收回上传权限后再次调用，确认不能新增笔记。
 6. 用模拟响应验证统计和限量的四种组合、多人赠送、并发预留、断流、估算与单次输出上限。检查网页和 REST 共用余额，MCP 只计次数。代理测试使用本地模拟服务，检查切换服务、地址或账号后凭证不会误发。
 7. 修改域名安装流程时先按 [HTTPS 指南](docs/HTTPS.md)用 `--dry-run` 验证输入，测试中请勿签发真实证书。
@@ -49,7 +49,7 @@ From **Settings** in the lower left, check both languages and a narrow screen. U
 1. In **Appearance**, change the name, logo and default language. Check the sign-in page and sidebar. Verify that personal language preferences take priority and a fresh browser profile uses the site default. Existing deployments should skip the wizard. On another fresh instance, choose a model and verify that only that model is published and the setup request contains no provider key.
 2. Request access using a fictional email. Confirm that sign-in fails until approval. In **Members & roles**, grant only search. Verify that the UI and server block uploads, deletions and administrative actions. Changing permissions should invalidate earlier sessions.
 3. Mock SMTP in automated tests. Cover incorrect codes, expiry, resend limits, reuse and switching registration methods. **Sign-up & email → Send test email** delivers a real message. Obtain permission and verify the recipient before any live test.
-4. Upload and search a sample document. Change the active library in **Libraries** and check that previous chats are read-only. Add and remove a test model under **Models → Allowed models**. Confirm the choices beside Send update and both the web app and REST reject the removed model.
+4. Check that the chat sidebar omits the library name, document count and upload box. Test both file selection and drag and drop in **Settings → Libraries**, then return to chat and search within one document. Change the active library in **Libraries** and check that previous chats are read-only. Add and remove a test model under **Models → Allowed models**. Confirm the choices beside Send update and both the web app and REST reject the removed model.
 5. Test personal and global keys with both REST and MCP. Switch libraries and omit `library_id`. Personal keys should follow the active library. Global keys should still use `default`. Verify that personal keys cannot explicitly cross libraries or add notes after upload permission is removed.
 6. Mock model responses to test all four combinations of tracking and quotas, bulk grants, concurrent reservations, disconnects, estimates and output limits. Verify that web and REST share credit and MCP only counts calls. Use a local proxy mock to check credential isolation across providers, addresses and users.
 7. For installer changes, follow the [HTTPS guide](docs/HTTPS.md) to validate inputs with `--dry-run`. Keep live certificate issuance out of tests.

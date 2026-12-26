@@ -53,7 +53,6 @@ export function libraryDialogs({$, el, button, notify, request, confirmAction, s
       });
       naming.close();
       await reload();
-      renderLibraries();
     });
   };
 
@@ -62,7 +61,6 @@ export function libraryDialogs({$, el, button, notify, request, confirmAction, s
       run(picker, $("#library-error"), async () => {
         await request("/api/libraries/" + library.id, {method:"DELETE"});
         await reload();
-        renderLibraries();
       });
     });
   }
@@ -78,7 +76,6 @@ export function libraryDialogs({$, el, button, notify, request, confirmAction, s
           await request("/api/settings/library", {method:"PUT", headers:{"Content-Type":"application/json"},
             body:JSON.stringify({library_id:lib.id})});
           await reload();
-          renderLibraries();
         });
       }, "item");
       choose.disabled = current;
@@ -96,24 +93,15 @@ export function libraryDialogs({$, el, button, notify, request, confirmAction, s
       }
       return row;
     }));
-    const {docs} = state();
-    $("#managed-files").hidden = !docs.length || !(can("search") || can("edit"));
-    $("#managed-list").replaceChildren(...docs.map(doc => {
-      const row = el("div", "row");
-      const name = displayName(doc.filename);
-      const open = button(name, doc.kind === "note" ? "list" : "file", () => viewDocument(doc), "item");
-      open.append(el("span", "", name));
-      row.append(open);
-      if (can("edit")) row.append(button(t("查看和编辑 {name}",{name}), "edit", () => viewDocument(doc), "icon-btn edit"));
-      return row;
-    }));
   }
+  const management = $("#library-management");
+  management.hidden = !can("libraries");
+  management.open = !management.hidden && $(".library").hidden;
+  management.addEventListener("toggle", () => {
+    if (management.open && !picker.hidden) management.scrollIntoView({block:"nearest"});
+  });
   picker.addEventListener("settingsopen", () => {
-    renderLibraries();
-    run(picker, $("#library-error"), async () => {
-      await reload();
-      renderLibraries();
-    });
+    run(picker, $("#library-error"), reload);
   });
   $("#reindex").onclick = () => {
     confirmAction(t("重建全部知识库索引？"), t("将重新扫描磁盘上的源文件。已从磁盘移除的内容也会从检索结果中移除。"), () => {
@@ -124,7 +112,6 @@ export function libraryDialogs({$, el, button, notify, request, confirmAction, s
         try {
           const result = await (await request("/api/reindex", {method:"POST"})).json();
           await reload();
-          renderLibraries();
           $("#preferences").close();
           notify(t("索引已重建，共 {items}", {items:t(result.indexed === 1 ? "1 份内容" : "{count} 份内容", {count:result.indexed})}));
           refreshStatus();
@@ -215,10 +202,9 @@ export function libraryDialogs({$, el, button, notify, request, confirmAction, s
       });
       editor.close();
       await reload();
-      if (!picker.hidden) renderLibraries();
       notify(moved ? t("已移至「{name}」", {name:target}) : t("更改已保存，索引已更新"));
       refreshStatus();
     });
   };
-  return viewDocument;
+  return {viewDocument, renderLibraries};
 }

@@ -34,7 +34,7 @@ The [setup wizard](docs/setup.en.jpg) opens if you haven't created an administra
 
 ### Try document search and chat
 
-1. **Upload a file.** Drag the [sample handbook](examples/示例手册.txt) onto the page. The handbook is in Chinese. Enter `借阅与续借` and select **Search**. The original text says readers may borrow four books for 21 days. You can upload `.txt`, `.md` and `.markdown` files up to 5 MB each, encoded as UTF-8, GBK, GB18030 or UTF-16 with a BOM.
+1. **Upload a file.** Open **Settings → Libraries** at the bottom left. Click **Upload TXT or Markdown** to choose the [sample handbook](examples/示例手册.txt), or drag it into the upload box. Close Settings, enter `借阅与续借` in the chat box and select **Search**. The Chinese handbook says readers may borrow four books for 21 days. You can upload `.txt`, `.md` and `.markdown` files up to 5 MB each, encoded as UTF-8, GBK, GB18030 or UTF-16 with a BOM.
 2. **Save a note.** Type `Remember: The reading group meets at 3 pm.` and press Enter. You can also use **Save note** to save up to 4,000 characters as Markdown. Search for `reading group` to check that the note was indexed.
 3. **Ask a question.** Choose a model beside Send. Add a provider key under **Settings → Models → Personal keys** if needed. Ask “How many books can I borrow and for how long?” and press Enter. Select a citation number to check the source. Shift + Enter inserts a line break.
 
@@ -101,7 +101,7 @@ Open **Settings** at the bottom left of the sidebar. Choose a page on the left a
 | My usage | View your balance, daily activity, per-key totals and call log. |
 | Models | Save personal keys. Authorized admins can also manage the allowed models. |
 | Model proxy | Configure an outbound proxy for each chat provider. |
-| Libraries | Create, switch or rename libraries, delete empty ones and rebuild the index. |
+| Libraries | Upload and manage documents in the active library as permissions allow. Authorized admins can also create, switch or rename libraries, delete empty ones and rebuild the index. |
 | Members & roles | Review requests, add members or administrators, update permissions and remove accounts. |
 | Sign-up & email | Choose a registration method, configure SMTP and test delivery. |
 | Usage controls | Configure defaults, grant credits, adjust balances and set model output limits. |
@@ -133,7 +133,7 @@ The owner retains all permissions. Reviewers can only grant their own permission
 
 Only authorized administrators can change the active library in **Settings → Libraries**. Everyone's new chats and uploads use this library. Opening a conversation from another or deleted library shows a read-only history and leaves the active library unchanged. To delete a library it must be empty, inactive and different from the default.
 
-Inspect, download and edit documents as permissions allow. Moving documents between libraries also requires library management access. Moving or renaming preserves the saved bytes. Editing the body replaces the saved content with UTF-8 text. Deleting an entry removes the current source and index. Saved conversations retain citation snapshots.
+In **Settings → Libraries**, inspect, download and edit documents as permissions allow. In chat, use the selector below the input to search all documents or a single file, or skip retrieval. Moving documents between libraries also requires library management access. Moving or renaming preserves the saved bytes. Editing the body replaces the saved content with UTF-8 text. Deleting an entry removes the current source and index. Saved conversations retain citation snapshots.
 
 | Location | Contents |
 | --- | --- |

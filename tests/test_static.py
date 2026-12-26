@@ -12,6 +12,24 @@ from app.main import app, asset_version
 
 
 class StaticFileTests(unittest.TestCase):
+    def test_document_management_is_only_in_library_settings(self):
+        client = TestClient(app)
+        self.addCleanup(client.close)
+        page = client.get("/").raise_for_status().text
+        chat = page.split('<aside id="sidebar">', 1)[1].split("</main>", 1)[0]
+        settings = page.split('<dialog id="preferences"', 1)[1].split("</dialog>", 1)[0]
+        libraries = settings.split('<section id="libraries"', 1)[1].split("</section>", 1)[0]
+        for control in ("library-name", "count", "files", "upload", "doc-filter", "documents"):
+            self.assertNotIn(f'id="{control}"', chat)
+            self.assertIn(f'id="{control}"', libraries)
+            self.assertEqual(page.count(f'id="{control}"'), 1)
+        self.assertNotIn('type="file"', chat)
+        self.assertNotIn('id="attach"', chat)
+        self.assertRegex(chat, r'<div class="scope-control" data-allow="search" hidden>\s*<button [^>]*id="scope"')
+        self.assertRegex(chat, r'<button [^>]*id="save-note" data-allow="upload" [^>]*hidden>')
+        allowed = re.search(r'data-page="libraries" data-allow="([^"]+)"', settings).group(1)
+        self.assertEqual(set(allowed.split()), {"libraries", "upload", "search", "edit", "delete"})
+
     def test_footer_links_to_project_and_loads_icon_locally(self):
         client = TestClient(app)
         self.addCleanup(client.close)

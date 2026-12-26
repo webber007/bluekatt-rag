@@ -39,7 +39,6 @@ export function switchLocale() {
 export const english = {
   "按 Enter 查找原文":"Press Enter to find passages",
   "输入问题，基于当前知识库获取回答。":"Ask a question about the current library.",
-  "上传文档或保存笔记":"Upload documents or save notes",
   "输入关键词，查找知识库中的原文。":"Enter keywords to find source passages.",
   "请联系管理员开通所需权限。":"Ask an admin for access.",
   "当前知识库已切换，请刷新后重试。":"The active library has changed. Reload and try again.",
@@ -84,13 +83,12 @@ export const english = {
   "界面语言":"Language",
   "只影响当前浏览器。":"Applies to this browser only.",
   "所有成员在聊天页使用同一个知识库。切换后，新对话和上传内容都将使用该库。":"Everyone chats with the same library. Switching changes where new chats and uploads go.",
-  "当前知识库的内容":"Current library contents",
   " · 文档问答":" · Document chat",
   "请选择不超过 2 MB 的 JPG、PNG 或 WebP 图片。":"Choose a JPG, PNG or WebP image up to 2 MB.",
   "已更新知识库外观。":"Appearance updated.",
   "保存失败，请检查标题和图片后重试。":"Could not save. Check the title and image and try again.",
   "3. 在「设置 → 模型设置」填写所选服务的密钥。发送消息前可以切换可用模型。使用本地 Ollama 无需密钥。点击「清除密钥」仅移除所选服务的浏览器密钥。":"3. Enter your key in Settings → Models. Choose a model next to Send. Ollama works without a key. Clear key removes only the selected provider’s browser key.",
-  "5. 管理员在「设置 → 知识库设置」管理知识库。聊天页只能使用当前知识库，点文档名可限定检索范围。":"5. Admins manage libraries in Settings → Libraries. Chat uses the current library. Select a document to narrow your search.",
+  "5. 在「知识库设置」中点击文档名，可按权限查看、编辑或下载原文。管理员可展开「切换或管理知识库」更改所有成员使用的知识库。":"5. In Libraries, select a file to view, edit or download it if you have permission. Admins can expand Switch or manage libraries to change the active library for everyone.",
   "大蓝猫知识库 · 文档问答":"BluKatt-Rag · Document chat",
   "正在连接知识库":"Connecting to the library",
   "用户名":"Username",
@@ -161,7 +159,6 @@ export const english = {
   "对话模型":"Chat model",
   "API 设置":"API settings",
   "和你的文档聊聊天":"Chat with your documents",
-  "上传 TXT 或 Markdown 文档，让 AI 基于原文回答":"Upload TXT or Markdown files to get answers grounded in your documents",
   "总结文档":"Summarize",
   "提取要点":"Key points",
   "对比文档":"Compare",
@@ -172,7 +169,6 @@ export const english = {
   "这段对话所属的知识库已删除，仅可浏览记录。":"The library for this chat was deleted. This conversation is read-only. ",
   "输入问题或知识":"Enter a question or note",
   "输入问题，或用「记住：…」保存知识":"Ask a question or type “Remember: …” to save a note",
-  "上传 TXT 或 Markdown 文档":"Upload TXT or Markdown files",
   "查原文":"Search",
   "在本地检索，不调用模型":"Search locally without using a model",
   "将输入的文字保存为本地笔记":"Save this text as a local note",
@@ -221,14 +217,12 @@ export const english = {
   "保存更改":"Save changes",
   "本地检索":"Local search",
   "删除文档？":"Delete document?",
-  "松开以上传文档":"Drop to upload",
-  "1. 点击「上传 TXT 或 Markdown」或将文件拖入页面。可同时上传多份 .txt、.md 和 .markdown 文档，每份不超过 5 MB。支持 UTF-8、GBK、GB18030 和带 BOM 的 UTF-16 编码。":"1. Select Upload TXT or Markdown or drop files onto the page. Upload multiple .txt, .md or .markdown files up to 5 MB each. Supported encodings include UTF-8, GBK, GB18030 and UTF-16 with a BOM.",
+  "1. 打开「设置 → 知识库设置」，点击上传框或将文件拖入框内。可同时上传多份 .txt、.md 和 .markdown 文档，每份不超过 5 MB。支持 UTF-8、GBK、GB18030 和带 BOM 的 UTF-16 编码。":"1. In Settings → Libraries, select the upload area or drop files into it. Upload multiple .txt, .md or .markdown files up to 5 MB each. Supported encodings include UTF-8, GBK, GB18030 and UTF-16 with a BOM.",
   "2. 在聊天框输入文字后点「存入知识库」，或输入「记住：公司每天上午 9 点上班」按 Enter 保存。Shift + Enter 可换行。笔记会自动索引，保存时不调用对话模型。":"2. Enter text and select Save note, or type “Remember: Work starts at 9 am” and press Enter. Shift + Enter adds a line break. Notes are indexed locally without calling the chat model.",
   "输入「修改：上午 9 点改为上午 10 点」可预览替换。输入「忘掉：上班时间」会列出候选项。只有确认后才会修改或删除。":"Type “Change: 9 am to 10 am” to preview an edit, or “Forget: Work starts” to find items for deletion. Changes require confirmation.",
   "3. 在「API 设置」选择模型服务，填写模型名称及对应密钥并保存。使用本地 Ollama 无需密钥。点击「清除密钥」仅移除所选服务的浏览器密钥。":"3. Open API settings, choose a provider, then enter the model name and key. Local Ollama works without a key. Clear key removes only the selected provider’s key for your account in this browser.",
   "4. 在输入框下方选择检索范围，提问后可点击引用编号查看原文。长文总结采用抽样片段，建议针对具体章节追问。":"4. Choose which files to search below the message box. Select a citation number to read the source. Summaries sample longer files, so ask about specific sections for detail.",
-  "5. 点击左侧知识库名称可切换和管理知识库。切换时会开始新对话。点文档名可限定检索范围，点旁边的编辑图标可查看、编辑、移动或下载。":"5. Select a library name in the sidebar to manage or switch libraries. Switching starts a new chat. Select a document to search only that file, or its edit icon to view, edit, move or download it.",
-  "源文件保存在本机，索引保存在 Qdrant 数据卷。直接修改本机文件后，在知识库管理中点「重建索引」。历史对话仅存于当前浏览器。":"Files are stored locally and indexed in Qdrant. After editing files on disk, select Rebuild index in My libraries. Chat history is stored only in this browser."
+  "源文件保存在本机，索引保存在 Qdrant 数据卷。直接修改本机文件后，在知识库管理中点「重建索引」。历史对话仅存于当前浏览器。":"Files are stored locally and indexed in Qdrant. After editing files on disk, select Rebuild index under Switch or manage libraries. Chat history is stored only in this browser."
 };
 
 export function t(source, params = {}) {
