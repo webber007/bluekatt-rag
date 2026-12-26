@@ -77,7 +77,7 @@ async def lifespan(app: FastAPI):
 
 
 app = FastAPI(
-    title="大蓝猫知识库 · BluKatt-Rag API", version="0.4.1", lifespan=lifespan,
+    title="大蓝猫知识库 · BluKatt-Rag API", version="0.4.2", lifespan=lifespan,
     license_info={"name": "Apache License 2.0", "identifier": "Apache-2.0"},
     description="在「设置 → 开发接口」创建密钥，点 Authorize 输入 dw_ 开头的密钥。"
                 "个人密钥仅可访问当前知识库，并受账号权限限制。全库密钥按授权范围访问所有知识库。"

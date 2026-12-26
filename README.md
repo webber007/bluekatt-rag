@@ -1,6 +1,6 @@
 # 大蓝猫知识库 · BluKatt-Rag
 
-**v0.4.1** · [English](README.en.md) · [快速开始](#快速开始) · [技术栈与检索流程](#技术栈与检索流程) · [域名与部署](#域名与部署) · [REST API](docs/API.md) · [MCP](docs/MCP.md) · [参与贡献](CONTRIBUTING.md)
+**v0.4.2** · [English](README.en.md) · [快速开始](#快速开始) · [技术栈与检索流程](#技术栈与检索流程) · [域名与部署](#域名与部署) · [REST API](docs/API.md) · [MCP](docs/MCP.md) · [参与贡献](CONTRIBUTING.md)
 
 BluKatt-Rag 是一个可以自己部署的中英文知识库。把 TXT、Markdown 和随手记下的笔记放进去，就能查原文、向文档提问，点开回答中的引用查看出处。你也可以通过 REST API 和 MCP，让自己的应用和 AI Agent 使用同一份资料。
 

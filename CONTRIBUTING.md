@@ -71,6 +71,6 @@ From **Settings** in the lower left, check both languages and a narrow screen. U
 
 Check that the source archive root and the API image’s `/srv/` directory contain identical copies of `LICENSE`, `NOTICE` and `THIRD_PARTY.md` from the release.
 
-在项目根目录运行 `python3 scripts/package.py`，按清单生成 `dist/blukatt-rag-0.4.1.zip` 和 SHA-256 校验文件。发布前检查归档中的文件、截图和示例均不包含真实个人资料、邮箱、SMTP 和模型代理凭证、部署码或内部地址。不要压缩整个工作目录。
+在项目根目录运行 `python3 scripts/package.py`，按清单生成 `dist/blukatt-rag-0.4.2.zip` 和 SHA-256 校验文件。发布前检查归档中的文件、截图和示例均不包含真实个人资料、邮箱、SMTP 和模型代理凭证、部署码或内部地址。不要压缩整个工作目录。
 
-Run `python3 scripts/package.py` at the project root. The script packages an explicit selection of source paths in `dist/blukatt-rag-0.4.1.zip` and writes a SHA-256 checksum. Inspect the archive, images and examples for personal data, email addresses, SMTP and model proxy credentials, setup codes and private endpoints before publication.
+Run `python3 scripts/package.py` at the project root. The script packages an explicit selection of source paths in `dist/blukatt-rag-0.4.2.zip` and writes a SHA-256 checksum. Inspect the archive, images and examples for personal data, email addresses, SMTP and model proxy credentials, setup codes and private endpoints before publication.

@@ -157,10 +157,13 @@ footer { flex:none; padding:16px 32px max(18px,env(safe-area-inset-bottom)); tex
 }
 #footer-meta:has(#composer-hint[hidden]):has(#blukatt-credit[hidden]) { display:none }
 #blukatt-credit {
+  --credit-line:max(16px,1.2em);
   display:inline-flex; align-items:center; gap:6px; min-height:24px; border-radius:4px;
-  white-space:nowrap; font-size:inherit; color:#65738b; text-underline-offset:3px;
+  white-space:nowrap; font-size:inherit; line-height:var(--credit-line); color:#65738b; text-underline-offset:3px;
 }
-#blukatt-credit img { opacity:.58 }
+#blukatt-credit img {
+  display:block; flex:none; width:var(--credit-line); height:var(--credit-line); object-fit:contain; opacity:.58;
+}
 #blukatt-credit:hover,#blukatt-credit:focus-visible { color:var(--ink); text-decoration:underline }
 #blukatt-credit:hover img,#blukatt-credit:focus-visible img { opacity:1 }
 #gate > #blukatt-credit { margin:0 auto max(18px,env(safe-area-inset-bottom)); font-size:13px }

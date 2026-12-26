@@ -5,7 +5,7 @@ from zipfile import ZipFile, ZIP_DEFLATED, ZipInfo
 
 ROOT = Path(__file__).resolve().parents[1]
 PROJECT = "blukatt-rag"
-NAME = f"{PROJECT}-0.4.1"
+NAME = f"{PROJECT}-0.4.2"
 INCLUDE = (
     ".dockerignore", ".env.example", ".gitattributes", ".gitignore", "Dockerfile", "compose.yaml", "compose.domain.yaml",
     "deploy/*.conf.template", "deploy/*.sh", "docs/HTTPS.md",

@@ -1,6 +1,6 @@
 # BluKatt-Rag
 
-**v0.4.1** · [简体中文](README.md) · [Quick start](#quick-start) · [How it works](#how-it-works) · [REST API](docs/API.md) · [MCP](docs/MCP.md) · [Contributing](CONTRIBUTING.md) · [Apache-2.0](LICENSE)
+**v0.4.2** · [简体中文](README.md) · [Quick start](#quick-start) · [How it works](#how-it-works) · [REST API](docs/API.md) · [MCP](docs/MCP.md) · [Contributing](CONTRIBUTING.md) · [Apache-2.0](LICENSE)
 
 BluKatt-Rag is a self-hosted knowledge base for text files, Markdown and notes. Search your documents locally, ask questions in English or Chinese, and follow an answer’s citations back to the original passages. Your own applications and AI agents can search the same library through REST and MCP.
 
