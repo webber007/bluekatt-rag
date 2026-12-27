@@ -242,7 +242,7 @@ class ApiTests(unittest.TestCase):
                 result = self.client.post("/api/search", json=body)
                 self.assertIn(result.status_code, range(400, 500))
 
-    ui = {"X-Damiao-UI": "1"}
+    ui = {"X-BlueKatt-UI": "1"}
 
     def grant(self, scope="read"):
         res = self.client.post("/api/access-keys", json={"scope": scope, "name": "回归测试"}, headers=self.ui)
@@ -282,7 +282,8 @@ class ApiTests(unittest.TestCase):
             "protocolVersion": "2025-11-25", "capabilities": {},
             "clientInfo": {"name": "test", "version": "1"},
         })
-        self.assertEqual(info["serverInfo"]["name"], "blukatt-rag")
+        self.assertEqual(info["serverInfo"]["name"], "bluekatt-rag")
+        self.assertEqual(info["serverInfo"]["title"], "BlueKatt-Rag")
         self.client.delete("/api/access-keys/" + key_id, headers=self.ui).raise_for_status()
         self.assertEqual(self.client.post("/mcp", headers=auth, json={}).status_code, 401)
 

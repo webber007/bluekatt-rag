@@ -8,7 +8,7 @@ const errors = {
   "请在本机网页的「开发接口」中管理密钥。": "Use Developer API in the local app to manage keys.",
   "知识库访问密钥缺失、无效或已撤销": "The developer key is missing, invalid or revoked.",
   "此密钥没有所需权限，请检查开发接口设置。": "This key lacks the required permission. Check Developer API settings.",
-  "请勿将知识库访问密钥当作模型密钥。": "Enter an API key from your model provider. Developer keys only work with BluKatt-Rag.",
+  "请勿将知识库访问密钥当作模型密钥。": "Enter an API key from your model provider. Developer keys only work with BlueKatt-Rag.",
   "访问密钥目录不能是符号链接": "The developer key folder cannot be a symbolic link.",
   "访问密钥数据库路径无效": "The developer key database path is invalid.",
   "访问密钥数据库不能是符号链接": "The developer key database cannot be a symbolic link.",

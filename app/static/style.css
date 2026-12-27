@@ -149,21 +149,21 @@ footer { flex:none; padding:16px 32px max(18px,env(safe-area-inset-bottom)); tex
   display:flex; align-items:center; justify-content:center; flex-wrap:wrap; gap:2px 22px;
   margin-top:10px; color:#758298; font-size:12px;
 }
-#footer-meta:has(#composer-hint[hidden]):has(#blukatt-credit[hidden]) { display:none }
-#blukatt-credit {
+#footer-meta:has(#composer-hint[hidden]):has(#bluekatt-credit[hidden]) { display:none }
+#bluekatt-credit {
   --credit-line:max(16px,1.2em);
   display:inline-flex; align-items:center; gap:6px; min-height:24px; border-radius:4px;
   white-space:nowrap; font-size:inherit; line-height:var(--credit-line); color:#65738b; text-underline-offset:3px;
 }
-#blukatt-credit img {
+#bluekatt-credit img {
   display:block; flex:none; width:var(--credit-line); height:var(--credit-line); object-fit:contain; opacity:.58;
 }
-#blukatt-credit:hover,#blukatt-credit:focus-visible { color:var(--ink); text-decoration:underline }
-#blukatt-credit:hover img,#blukatt-credit:focus-visible img { opacity:1 }
-#gate > #blukatt-credit { margin:0 auto max(18px,env(safe-area-inset-bottom)); font-size:13px }
+#bluekatt-credit:hover,#bluekatt-credit:focus-visible { color:var(--ink); text-decoration:underline }
+#bluekatt-credit:hover img,#bluekatt-credit:focus-visible img { opacity:1 }
+#gate > #bluekatt-credit { margin:0 auto max(18px,env(safe-area-inset-bottom)); font-size:13px }
 @media (min-width:501px) {
-  #composer-hint:not([hidden]) + #blukatt-credit { position:relative }
-  #composer-hint:not([hidden]) + #blukatt-credit::before {
+  #composer-hint:not([hidden]) + #bluekatt-credit { position:relative }
+  #composer-hint:not([hidden]) + #bluekatt-credit::before {
     content:""; position:absolute; right:calc(100% + 11px); width:1px; height:11px; background:#d5dce8;
   }
 }
@@ -307,7 +307,7 @@ dialog p { font-size:14px; margin:12px 0; line-height:1.7; color:var(--mid); ove
   #prompts svg { width:16px; height:16px }
   footer { padding:8px 14px max(12px,env(safe-area-inset-bottom)) }
   #footer-meta { margin-top:8px; font-size:11px }
-  #gate > #blukatt-credit { margin-bottom:max(12px,env(safe-area-inset-bottom)); font-size:12px }
+  #gate > #bluekatt-credit { margin-bottom:max(12px,env(safe-area-inset-bottom)); font-size:12px }
   #composer { padding:14px 13px 12px 16px; border-radius:18px }
   #question { font-size:16px }
   #question::placeholder { font-size:13px }

@@ -58,7 +58,7 @@ class AdminTests(unittest.TestCase):
         return user
 
     def test_private_routes_and_independent_api_keys(self):
-        ui = {"X-Damiao-UI": "1"}
+        ui = {"X-BlueKatt-UI": "1"}
         monitor = self.browser()
         doc = f"/api/documents/{uuid4()}"
         routes = [
@@ -84,6 +84,16 @@ class AdminTests(unittest.TestCase):
         self.assertEqual(monitor.get("/api/access-keys", headers=ui).status_code, 401)
         self.assertEqual(self.client.get("/api/access-keys", headers={"X-Dawang-UI": "1"}).status_code, 200)
         self.assertEqual(self.client.get("/api/admins", headers={"X-Damiao-User": "other"}).status_code, 401)
+
+    def test_new_and_legacy_browser_headers(self):
+        owner = self.setup_owner()
+        for prefix in ("BlueKatt", "Damiao"):
+            headers = {f"X-{prefix}-User": owner["id"], f"X-{prefix}-UI": "1"}
+            self.client.get("/api/access-keys", headers=headers).raise_for_status()
+            headers[f"X-{prefix}-User"] = "other"
+            self.assertEqual(self.client.get("/api/access-keys", headers=headers).status_code, 401)
+        mixed = {"X-BlueKatt-User": owner["id"], "X-Damiao-User": "other"}
+        self.assertEqual(self.client.get("/api/admins", headers=mixed).status_code, 401)
 
     def test_setup_validation_and_account_database(self):
         url = "/api/auth/setup"

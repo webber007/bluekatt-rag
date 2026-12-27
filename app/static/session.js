@@ -13,7 +13,7 @@ export function storageKey(name) {
 
 export async function apiFetch(url, options = {}) {
   const headers = new Headers(options.headers);
-  if (user) headers.set("X-Damiao-User", user.id);
+  if (user) headers.set("X-BlueKatt-User", user.id);
   const response = await fetch(url, {...options, headers, mode:"same-origin", cache:"no-store"});
   // A model can also return 401. Only an expired web login should lock the app.
   if (user && response.status === 401) {

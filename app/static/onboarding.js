@@ -17,7 +17,7 @@ const failures = {
   invalid_password:[2, "密码需为 10 至 128 个字符，不能全为空格。"],
   mismatch:[2, "两次输入的密码不一致。"],
   insecure_setup:[2, "请用 HTTPS 打开已配置的域名，或在服务器本机使用 localhost 完成安装。"],
-  local_setup_only:[2, "安装验证码有误，请核对服务器上的 BLUKATT_SETUP_TOKEN。"],
+  local_setup_only:[2, "安装验证码有误，请核对服务器上的 BLUEKATT_SETUP_TOKEN。"],
   invalid_model:[3, "请填写有效的模型名称。"],
   invalid_base_url:[3, "请输入有效的 HTTP 或 HTTPS 地址，不要包含密码、参数或密钥。"],
   invalid_key:[3, "请填写有效的 API Key。"],
@@ -113,7 +113,7 @@ export async function onboard() {
       </div>
       <label id="setup-token-label" hidden><span data-copy="安装验证码"></span>
         <input id="setup-token" class="field" type="password" autocomplete="off" spellcheck="false" maxlength="128">
-        <small data-copy="请填写服务器 .deploy/setup.env 中的 BLUKATT_SETUP_TOKEN。"></small>
+        <small data-copy="请填写服务器 .deploy/setup.env 中的 BLUEKATT_SETUP_TOKEN。"></small>
       </label>
     </section>
     <section id="setup-service" hidden>

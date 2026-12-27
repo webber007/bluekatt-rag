@@ -1,4 +1,4 @@
-# BluKatt-Rag MCP 接入指南 · Connect your AI agent
+# BlueKatt-Rag MCP 接入指南 · Connect your AI agent
 
 用同一台电脑上的 MCP 客户端检索原文，或让 Agent 把确认过的内容存成笔记。MCP 与网页共用一个服务，执行 [快速开始](../README.md) 中的 Compose 命令即可启动。
 
@@ -17,12 +17,12 @@ Use an MCP client on the same computer to find source passages or save a note yo
    Run the following in Bash or Zsh and paste the full key at the hidden prompt. Save one of the configurations below and start the client from the same terminal.
 
 ```sh
-export BLUKATT_API_KEY="$(python3 -c 'import getpass; print(getpass.getpass("BluKatt key > "))')"
+export BLUEKATT_API_KEY="$(python3 -c 'import getpass; print(getpass.getpass("BlueKatt-Rag key > "))')"
 ```
 
-仅输入密钥本身，不加 `Bearer`。图形客户端可能不会继承终端变量，请通过可信的客户端密钥设置传入。不要把密钥放进提示词、URL、命令行参数或项目文件。用完退出客户端，执行 `unset BLUKATT_API_KEY`。在「设置 → 开发接口」中撤销不再使用或已泄露的密钥，退出网页登录不会撤销它。
+仅输入密钥本身，不加 `Bearer`。图形客户端可能不会继承终端变量，请通过可信的客户端密钥设置传入。不要把密钥放进提示词、URL、命令行参数或项目文件。用完退出客户端，执行 `unset BLUEKATT_API_KEY`。在「设置 → 开发接口」中撤销不再使用或已泄露的密钥，退出网页登录不会撤销它。
 
-Enter only the key, without `Bearer`. GUI apps may need a private client setting to pass the environment variable. Keep keys out of prompts, URLs, command arguments and project files. After quitting the client, run `unset BLUKATT_API_KEY`. Revoke unused or exposed keys under **Settings → Developer API**. Signing out of the web app leaves them active.
+Enter only the key, without `Bearer`. GUI apps may need a private client setting to pass the environment variable. Keep keys out of prompts, URLs, command arguments and project files. After quitting the client, run `unset BLUEKATT_API_KEY`. Revoke unused or exposed keys under **Settings → Developer API**. Signing out of the web app leaves them active.
 
 ## 直接连接 · Streamable HTTP
 
@@ -32,30 +32,30 @@ Use `http://127.0.0.1:8000/mcp` without a trailing slash. Match the port to Comp
 
 ### Codex
 
-按 [Codex MCP 文档](https://developers.openai.com/codex/mcp/) 将以下配置合并到 `~/.codex/config.toml`。已有同名配置时更新原条目。
+按 [Codex MCP 文档](https://developers.openai.com/codex/mcp/) 将以下配置合并到 `~/.codex/config.toml`。若已配置过同一知识库，请更新原条目，确保变量名与客户端环境一致。
 
-Merge this entry into `~/.codex/config.toml`, updating any existing `blukatt` entry. See [Codex MCP configuration](https://developers.openai.com/codex/mcp/).
+Merge this entry into `~/.codex/config.toml`, updating any existing entry for this knowledge base. Match the variable name to the one in your client’s environment. See [Codex MCP configuration](https://developers.openai.com/codex/mcp/).
 
 ```toml
-[mcp_servers.blukatt]
+[mcp_servers.bluekatt]
 url = "http://127.0.0.1:8000/mcp"
-bearer_token_env_var = "BLUKATT_API_KEY"
+bearer_token_env_var = "BLUEKATT_API_KEY"
 ```
 
 ### Claude Code
 
-在可信项目根目录的 `.mcp.json` 中合并以下配置。保留 `${BLUKATT_API_KEY}` 占位符，Claude Code 启动时会[读取环境变量](https://code.claude.com/docs/en/mcp#environment-variable-expansion-in-mcp-json)。首次连接时请核对地址再批准。
+在可信项目根目录的 `.mcp.json` 中合并以下配置。保留 `${BLUEKATT_API_KEY}` 占位符，Claude Code 启动时会[读取环境变量](https://code.claude.com/docs/en/mcp#environment-variable-expansion-in-mcp-json)。首次连接时请核对地址再批准。
 
 Merge this into `.mcp.json` in a trusted project root. Keep the placeholder intact for [Claude Code environment variable expansion](https://code.claude.com/docs/en/mcp#environment-variable-expansion-in-mcp-json). Check the destination before approving the server.
 
 ```json
 {
   "mcpServers": {
-    "blukatt": {
+    "bluekatt": {
       "type": "http",
       "url": "http://127.0.0.1:8000/mcp",
       "headers": {
-        "Authorization": "Bearer ${BLUKATT_API_KEY}"
+        "Authorization": "Bearer ${BLUEKATT_API_KEY}"
       }
     }
   }
@@ -64,14 +64,14 @@ Merge this into `.mcp.json` in a trusted project root. Keep the placeholder inta
 
 ## 仅支持 stdio 的客户端 · Stdio-only clients
 
-让客户端用 Python 3.10+ 启动 [mcp_stdio.py](../examples/mcp_stdio.py)，并把 `BLUKATT_API_KEY` 传给该子进程。脚本仅用标准库，固定连接 `127.0.0.1`，需保持 Compose 服务运行。下例适用于使用 `mcpServers` 的客户端。请替换脚本的绝对路径，必要时使用 Python 的绝对路径。
+让客户端用 Python 3.10+ 启动 [mcp_stdio.py](../examples/mcp_stdio.py)，并把 `BLUEKATT_API_KEY` 传给该子进程。脚本仅用标准库，固定连接 `127.0.0.1`，需保持 Compose 服务运行。下例适用于使用 `mcpServers` 的客户端。请替换脚本的绝对路径，必要时使用 Python 的绝对路径。
 
-Have the client launch [mcp_stdio.py](../examples/mcp_stdio.py) with Python 3.10+ and pass `BLUKATT_API_KEY` to the child process. The bridge uses only the standard library and connects exclusively to `127.0.0.1`. Keep Compose running. For clients using `mcpServers`, replace the script path with its absolute path and specify the absolute Python path if needed.
+Have the client launch [mcp_stdio.py](../examples/mcp_stdio.py) with Python 3.10+ and pass `BLUEKATT_API_KEY` to the child process. The bridge uses only the standard library and connects exclusively to `127.0.0.1`. Keep Compose running. For clients using `mcpServers`, replace the script path with its absolute path and specify the absolute Python path if needed.
 
 ```json
 {
   "mcpServers": {
-    "blukatt": {
+    "bluekatt": {
       "command": "python3",
       "args": ["/absolute/path/bluekatt-rag/examples/mcp_stdio.py"]
     }
@@ -79,15 +79,15 @@ Have the client launch [mcp_stdio.py](../examples/mcp_stdio.py) with Python 3.10
 }
 ```
 
-两个 Python 示例都默认连接 `8000`。若服务端改用 `18000`，请给对应进程设置 `BLUKATT_PORT=18000`。
+两个 Python 示例都默认连接 `8000`。若服务端改用 `18000`，请给对应进程设置 `BLUEKATT_PORT=18000`。Python 示例在新变量未设置时仍会读取旧版的 `BLUKATT_API_KEY` 和 `BLUKATT_PORT`。
 
-Both Python examples default to port `8000`. For a server on port `18000`, pass `BLUKATT_PORT=18000` to the corresponding process.
+Both Python examples default to port `8000`. For a server on port `18000`, pass `BLUEKATT_PORT=18000` to the corresponding process. The Python examples still read `BLUKATT_API_KEY` and `BLUKATT_PORT` when the corresponding new variables are unset.
 
 ## 验证连接 · Try a search
 
-> 用 BluKatt 的 search 在示例手册中查「每人能借几本书，借期多久？」。请给出文件名和原文，找不到就说明没有找到。
+> 用 BlueKatt-Rag 的 search 在示例手册中查「每人能借几本书，借期多久？」。请给出文件名和原文，找不到就说明没有找到。
 >
-> Use BluKatt’s search tool to look up “每人能借几本书，借期多久？” Give the filename and quote the passage. Tell me if nothing matches.
+> Use BlueKatt-Rag’s search tool to look up “每人能借几本书，借期多久？” Give the filename and quote the passage. Tell me if nothing matches.
 
 示例手册中每位读者可借 **4 本**，借期 **21 天**。也可用 [Python 只读客户端](../examples/mcp_client.py) 直接验证。在项目根目录使用独立的 Python 3.11+ 虚拟环境，先按前文设置密钥，再运行以下命令。
 

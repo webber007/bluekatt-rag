@@ -42,13 +42,13 @@ Nginx serves [Certbot webroot challenges](https://eff-certbot.readthedocs.io/en/
 
 ## 首次创建主管理员 · Set up the first owner
 
-完成安装后，打开自己的 HTTPS 域名，确认浏览器信任该站点的证书。在服务器上使用私密编辑器打开 `.deploy/setup.env`，只复制 `BLUKATT_SETUP_TOKEN=` 后面的 64 位验证码，填入首次安装向导。请勿把验证码放在网址、日志或聊天记录中。安装脚本不会在终端显示验证码。
+完成安装后，打开自己的 HTTPS 域名，确认浏览器信任该站点的证书。在服务器上使用私密编辑器打开 `.deploy/setup.env`，只复制 `BLUEKATT_SETUP_TOKEN=` 后面的 64 位验证码，填入首次安装向导。请勿把验证码放在网址、日志或聊天记录中。安装脚本不会在终端显示验证码。
 
-After installation, open your HTTPS site and verify that your browser trusts its certificate. Open `.deploy/setup.env` privately on the server. Copy only the 64 characters following `BLUKATT_SETUP_TOKEN=` into the first-run wizard. Keep the code out of URLs, logs and chat messages. The installer never prints it.
+After installation, open your HTTPS site and verify that your browser trusts its certificate. Open `.deploy/setup.env` privately on the server. Copy only the 64 characters following `BLUEKATT_SETUP_TOKEN=` into the first-run wizard. Keep the code out of URLs, logs and chat messages. The installer never prints it.
 
-验证码仅供 API 服务使用，创建主管理员后即失效。重复安装会保留现有部署码，已有主管理员直接登录即可。在服务器本机打开 [127.0.0.1:8000](http://127.0.0.1:8000/) 初始化无需验证码。若改过 `RAG_PORT`，请使用对应端口。
+旧版配置中的 `BLUKATT_SETUP_TOKEN` 仍然有效。验证码仅供 API 服务使用，创建主管理员后即失效。重复安装会保留现有部署码，已有主管理员直接登录即可。在服务器本机打开 [127.0.0.1:8000](http://127.0.0.1:8000/) 初始化无需验证码。若改过 `RAG_PORT`，请使用对应端口。
 
-Only the API receives the code. It stops working once the owner account exists. Reinstalling preserves the deployment code. Existing owners can sign in as usual. Local setup at [127.0.0.1:8000](http://127.0.0.1:8000/) on the server requires no code. Adjust the port if you changed `RAG_PORT`.
+Earlier installations can still use `BLUKATT_SETUP_TOKEN`. Only the API receives the code. It stops working once the owner account exists. Reinstalling preserves the deployment code. Existing owners can sign in as usual. Local setup at [127.0.0.1:8000](http://127.0.0.1:8000/) on the server requires no code. Adjust the port if you changed `RAG_PORT`.
 
 ## 维护和关闭 · Maintenance
 

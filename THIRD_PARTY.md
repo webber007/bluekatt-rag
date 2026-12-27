@@ -1,6 +1,6 @@
 # 第三方组件与模型 · Third-party components and models
 
-BluKatt-Rag v0.4.2 的项目代码采用 [Apache-2.0](LICENSE)，项目署名见 [NOTICE](NOTICE)。各依赖、模型、图形及在线服务各自适用其上游条款。下表按[直接依赖](requirements.txt)、[构建文件](Dockerfile)、[默认部署](compose.yaml)和[可选域名部署](compose.domain.yaml)整理。
+BlueKatt-Rag v0.4.2 的项目代码采用 [Apache-2.0](LICENSE)，项目署名见 [NOTICE](NOTICE)。各依赖、模型、图形及在线服务各自适用其上游条款。下表按[直接依赖](requirements.txt)、[构建文件](Dockerfile)、[默认部署](compose.yaml)和[可选域名部署](compose.domain.yaml)整理。
 
 The project uses [Apache-2.0](LICENSE). See [NOTICE](NOTICE) for project attribution. Dependencies, models, artwork and hosted services retain their own terms. This inventory covers direct dependencies, the default deployment and optional HTTPS services.
 

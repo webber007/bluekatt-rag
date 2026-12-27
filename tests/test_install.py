@@ -50,8 +50,8 @@ class InstallTests(unittest.TestCase):
             install.install(self.args, self.root)
             private = self.root / ".deploy/runtime.env"
             first = private.read_text()
-            self.assertIn("BLUKATT_CERT_MODE=acme", first)
-            self.assertRegex(first, r"BLUKATT_PROXY_TOKEN=[a-f0-9]{64}\n")
+            self.assertIn("BLUEKATT_CERT_MODE=acme", first)
+            self.assertRegex(first, r"BLUEKATT_PROXY_TOKEN=[a-f0-9]{64}\n")
             token = first.strip().split("=")[-1]
             self.assertNotIn(token, str(run.call_args_list))
             self.assertNotIn(token, (self.root / ".deploy/acme.env").read_text())
@@ -70,7 +70,7 @@ class InstallTests(unittest.TestCase):
         with patch.object(subprocess, "run") as run, redirect_stdout(io.StringIO()) as output:
             install.install(self.args, self.root)
             saved = path.read_text()
-            self.assertRegex(saved, r"^BLUKATT_SETUP_TOKEN=[a-f0-9]{64}\n$")
+            self.assertRegex(saved, r"^BLUEKATT_SETUP_TOKEN=[a-f0-9]{64}\n$")
             token = saved.strip().split("=")[1]
             if os.name == "posix":
                 self.assertEqual(path.stat().st_mode & 0o777, 0o600)
@@ -80,10 +80,24 @@ class InstallTests(unittest.TestCase):
             self.assertEqual(path.read_text(), saved)
             self.assertIn(".deploy/setup.env", output.getvalue())
             self.assertNotIn(token, output.getvalue() + str(run.call_args_list))
-            reused = proxy.split("BLUKATT_PROXY_TOKEN=")[1].strip()
-            path.write_text("BLUKATT_SETUP_TOKEN=" + reused + "\n")
+            reused = proxy.split("BLUEKATT_PROXY_TOKEN=")[1].strip()
+            path.write_text("BLUEKATT_SETUP_TOKEN=" + reused + "\n")
             install.prepare(directory, self.args)
             self.assertNotIn(reused, path.read_text())
+
+    def test_upgrade_preserves_legacy_proxy_and_setup_tokens(self):
+        folder = self.root / ".deploy"
+        folder.mkdir()
+        setup, proxy = "a" * 64, "b" * 64
+        (folder / "setup.env").write_text(f"BLUKATT_SETUP_TOKEN={setup}\n")
+        (folder / "runtime.env").write_text(
+            f"BLUKATT_DOMAIN={self.domain}\nBLUKATT_CERT_MODE=acme\nBLUKATT_PROXY_TOKEN={proxy}\n")
+        install.prepare(folder, self.args)
+        host = f"BLUEKATT_DOMAIN={self.domain}\n"
+        self.assertEqual((folder / "acme.env").read_text(), host)
+        self.assertEqual((folder / "setup.env").read_text(), f"BLUEKATT_SETUP_TOKEN={setup}\n")
+        self.assertEqual((folder / "runtime.env").read_text(),
+                         host + f"BLUEKATT_CERT_MODE=acme\nBLUEKATT_PROXY_TOKEN={proxy}\n")
 
     @unittest.skipUnless(shutil.which("openssl"), "requires the local openssl CLI")
     def test_private_pem_pair_and_name(self):

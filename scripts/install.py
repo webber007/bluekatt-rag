@@ -76,11 +76,11 @@ def setup_code(folder, proxy_secret):
     if path.is_symlink():
         raise ValueError("Unsafe setup file")
     previous = path.read_bytes() if path.is_file() else b""
-    saved = re.fullmatch(rb"BLUKATT_SETUP_TOKEN=([a-f0-9]{64})\n?", previous)
+    saved = re.fullmatch(rb"BLUE?KATT_SETUP_TOKEN=([a-f0-9]{64})\n?", previous)
     code = saved.group(1).decode("ascii") if saved else None
     if not code or code == proxy_secret:
         code = secrets.token_hex(32)
-    write_private(path, f"BLUKATT_SETUP_TOKEN={code}\n".encode("ascii"))
+    write_private(path, f"BLUEKATT_SETUP_TOKEN={code}\n".encode("ascii"))
 
 
 def prepare(folder, args):
@@ -89,8 +89,11 @@ def prepare(folder, args):
     if runtime.is_symlink():
         raise ValueError("Unsafe runtime file")
     previous = runtime.read_text("ascii") if runtime.is_file() else ""
-    token = re.search(r"^BLUKATT_PROXY_TOKEN=([a-f0-9]{64})$", previous, re.M)
-    secret = token.group(1) if token else secrets.token_hex(32)
+    # Upgrade legacy files in place, preserving valid credentials.
+    values = dict(line.split("=", 1) for line in previous.splitlines() if "=" in line)
+    secret = values.get("BLUEKATT_PROXY_TOKEN", values.get("BLUKATT_PROXY_TOKEN", ""))
+    if not re.fullmatch(r"[a-f0-9]{64}", secret):
+        secret = secrets.token_hex(32)
     manual = directory(folder / "manual")
     directory(folder / "letsencrypt")
     directory(folder / "webroot", 0o755)  # Nginx workers must be able to read ACME challenges.
@@ -98,11 +101,11 @@ def prepare(folder, args):
         dst = directory(manual / args.domain)
         write_private(dst / "fullchain.pem", args.cert.read_bytes())
         write_private(dst / "privkey.pem", args.key.read_bytes())
-    host = "BLUKATT_DOMAIN=" + args.domain + "\n"
+    host = "BLUEKATT_DOMAIN=" + args.domain + "\n"
     mode = "manual" if args.cert else "acme"
     setup_code(folder, secret)
     write_private(folder / "acme.env", host.encode("ascii"))
-    write_private(runtime, (host + f"BLUKATT_CERT_MODE={mode}\nBLUKATT_PROXY_TOKEN={secret}\n").encode("ascii"))
+    write_private(runtime, (host + f"BLUEKATT_CERT_MODE={mode}\nBLUEKATT_PROXY_TOKEN={secret}\n").encode("ascii"))
 
 
 def install(args, root=ROOT):
@@ -151,9 +154,9 @@ def install(args, root=ROOT):
     if not args.cert:
         run(proxy + ["up", "-d", "--no-deps", "certbot"])
     print(f"已启用 HTTPS / HTTPS enabled · https://{args.domain}")
-    print("首次通过域名创建主管理员时，请从 .deploy/setup.env 读取 BLUKATT_SETUP_TOKEN 的值。"
+    print("首次通过域名创建主管理员时，请从 .deploy/setup.env 读取 BLUEKATT_SETUP_TOKEN 的值。"
           "创建成功后验证码失效，本机初始化无需验证码。")
-    print("For first-time owner setup over HTTPS, use the BLUKATT_SETUP_TOKEN value in .deploy/setup.env. "
+    print("For first-time owner setup over HTTPS, use the BLUEKATT_SETUP_TOKEN value in .deploy/setup.env. "
           "It expires after setup. Local setup needs no code.")
 
 

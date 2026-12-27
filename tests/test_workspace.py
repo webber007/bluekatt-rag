@@ -107,17 +107,41 @@ class WorkspaceTests(unittest.TestCase):
     def test_remote_setup_needs_both_nginx_and_separate_single_use_code(self):
         marker, code = uuid4().hex, uuid4().hex + uuid4().hex
         domain = "read.example.org"
-        with patch.dict(os.environ, BLUKATT_DOMAIN=domain, BLUKATT_PROXY_TOKEN=marker, BLUKATT_SETUP_TOKEN=code):
+        # Build the inner local app's middleware before configuring the test proxy.
+        self.client.get("/api/auth/session").raise_for_status()
+        with patch.dict(os.environ, BLUEKATT_DOMAIN=domain, BLUEKATT_PROXY_TOKEN=marker, BLUEKATT_SETUP_TOKEN=code,
+                        BLUKATT_DOMAIN="old.example.org", BLUKATT_PROXY_TOKEN=uuid4().hex, BLUKATT_SETUP_TOKEN=uuid4().hex):
             remote = TestClient(ReverseProxy(app), base_url="https://" + domain)
             self.addCleanup(remote.close)
             payload = dict(self.owner, workspace={"title": "远程书房"}, setup_token=code)
             self.assertEqual(remote.post(self.setup, json=payload).status_code, 403)
-            remote.headers.update({"X-BluKatt-Proxy": marker, "X-BluKatt-Client": "192.0.2.1"})
+            proxy = ("X-BlueKatt-Proxy", marker)
+            client = ("X-BlueKatt-Client", "192.0.2.1")
+            legacy = ("X-BluKatt-Client", "192.0.2.2")
+            for headers in ([proxy, legacy], [proxy, client, legacy], [proxy, client, client],
+                            [("X-BlueKatt-Proxy", os.environ["BLUKATT_PROXY_TOKEN"]), client]):
+                self.assertEqual(remote.post(self.setup, headers=headers, json=payload).status_code, 403)
+            remote.headers.update([proxy, client])
             for wrong in ("", marker):
                 self.assertEqual(remote.post(self.setup, json=dict(payload, setup_token=wrong)).status_code, 403)
             result = remote.post(self.setup, json=payload).raise_for_status()
             self.assertIn("Secure", result.headers["set-cookie"])
+            ui = {"X-BlueKatt-UI": "1", "X-BlueKatt-User": result.json()["user"]["id"]}
+            remote.get("/api/access-keys", headers=ui).raise_for_status()
+            ui["X-BlueKatt-User"] = "other"
+            self.assertEqual(remote.get("/api/access-keys", headers=ui).status_code, 401)
             self.assertEqual(remote.post(self.setup, json=payload).status_code, 409)
+
+    def test_legacy_nginx_still_allows_verified_owner_setup(self):
+        marker, code = uuid4().hex, uuid4().hex + uuid4().hex
+        domain = "old.example.org"
+        self.client.get("/api/auth/session").raise_for_status()
+        with patch.dict(os.environ, BLUKATT_DOMAIN=domain, BLUKATT_PROXY_TOKEN=marker, BLUKATT_SETUP_TOKEN=code):
+            remote = TestClient(ReverseProxy(app), base_url="https://" + domain)
+            self.addCleanup(remote.close)
+            headers = {"X-BluKatt-Proxy": marker, "X-BluKatt-Client": "192.0.2.1"}
+            result = remote.post(self.setup, headers=headers, json=dict(self.owner, setup_token=code))
+            self.assertIn("Secure", result.raise_for_status().headers["set-cookie"])
 
     def test_personal_keys_follow_library_and_user_permissions(self):
         self.client.post(self.setup, json=self.owner).raise_for_status()

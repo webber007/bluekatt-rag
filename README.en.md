@@ -1,14 +1,14 @@
-# BluKatt-Rag
+# BlueKatt-Rag
 
 **v0.4.2** · [简体中文](README.md) · [Quick start](#quick-start) · [How it works](#how-it-works) · [REST API](docs/API.md) · [MCP](docs/MCP.md) · [Contributing](CONTRIBUTING.md) · [Apache-2.0](LICENSE)
 
-BluKatt-Rag is a self-hosted knowledge base for text files, Markdown and notes. Search your documents locally, ask questions in English or Chinese, and follow an answer’s citations back to the original passages. Your own applications and AI agents can search the same library through REST and MCP.
+BlueKatt-Rag is a self-hosted knowledge base for text files, Markdown and notes. Search your documents locally, ask questions in English or Chinese, and follow an answer’s citations back to the original passages. Your own applications and AI agents can search the same library through REST and MCP.
 
-> My big blue British Shorthair waits for me to come home every day. That’s where the name BluKatt comes from.
+> My blue British Shorthair waits for me to come home every day. I named BlueKatt-Rag after my cat.
 >
 > — [webber007](https://github.com/webber007)
 
-![BluKatt-Rag with a sample library](docs/preview.en.jpg)
+![BlueKatt-Rag chat interface](docs/preview.en.jpg)
 
 ## Quick start
 
@@ -22,7 +22,7 @@ docker compose up -d --build --wait
 
 If you downloaded a source archive, extract it and run just the Compose command in the directory containing `compose.yaml`.
 
-Open [BluKatt-Rag](http://127.0.0.1:8000/). The default deployment is accessible only on this computer. The API downloads and verifies the embedding model in the background. Keyword search works while it loads.
+Open [BlueKatt-Rag](http://127.0.0.1:8000/). The default deployment is accessible only on this computer. The API downloads and verifies the embedding model in the background. Keyword search works while it loads.
 
 ### First launch
 
@@ -42,7 +42,7 @@ Type `Change: 3 pm to 4 pm` to preview a replacement when the selected entry con
 
 ## How it works
 
-BluKatt-Rag uses retrieval-augmented generation (RAG). It finds relevant passages locally before asking your selected model to answer.
+BlueKatt-Rag uses retrieval-augmented generation (RAG). It finds relevant passages locally before asking your selected model to answer.
 
 | Stage | Implementation |
 | --- | --- |
@@ -78,7 +78,7 @@ python3 scripts/install.py
 
 Choose Nginx, enter the hostname and either supply a PEM certificate and private key or use Certbot for automatic issuance and renewal. Keep the API bound to loopback and Qdrant on the internal Docker network. The [HTTPS guide](docs/HTTPS.md) covers DNS, certificates and noninteractive setup.
 
-Create the owner locally or enter the private `BLUKATT_SETUP_TOKEN` from the server’s `.deploy/setup.env` in the first-run wizard over HTTPS. Review permissions, registration and quotas before opening access.
+Create the owner locally or enter the private `BLUEKATT_SETUP_TOKEN` from the server’s `.deploy/setup.env` in the first-run wizard over HTTPS. Review permissions, registration and quotas before opening access.
 
 ### Upgrades
 
@@ -86,9 +86,9 @@ Create the owner locally or enter the private `BLUKATT_SETUP_TOKEN` from the ser
 
 ## Give an AI agent access to your library
 
-Codex, Claude Code and other MCP clients on the same computer can search and read documents without a chat model configured in BluKatt-Rag. If you can create keys, click your account at the bottom of the sidebar and select **Settings → Developer API → MCP · AI Agent**. Create a separate `read` key for each client. Set `BLUKATT_API_KEY` in the client's environment. Copy the configuration and restart the client. The default Streamable HTTP endpoint is `http://127.0.0.1:8000/mcp`.
+Codex, Claude Code and other MCP clients on the same computer can search and read documents without a chat model configured in BlueKatt-Rag. If you can create keys, click your account at the bottom of the sidebar and select **Settings → Developer API → MCP · AI Agent**. Create a separate `read` key for each client. Set `BLUEKATT_API_KEY` in the client's environment. Copy the configuration and restart the client. The default Streamable HTTP endpoint is `http://127.0.0.1:8000/mcp`.
 
-Try asking “Use BluKatt to find when the reading group meets. Quote the note and give its filename.” Personal keys require search permission. Adding notes also needs a `write` key and upload access. Your agent may send results to its model provider. See the [MCP setup guide](docs/MCP.md) for configuration, stdio support and examples.
+Try asking “Use BlueKatt-Rag to find when the reading group meets. Quote the note and give its filename.” Personal keys require search permission. Adding notes also needs a `write` key and upload access. Your agent may send results to its model provider. See the [MCP setup guide](docs/MCP.md) for configuration, stdio support and examples.
 
 ## Settings and members
 
@@ -96,7 +96,7 @@ Click your avatar or username at the bottom of the sidebar. The menu opens above
 
 | Page | What you can do |
 | --- | --- |
-| Appearance | Authorized admins can change the site name, logo and default language. **Show footer attribution** is on by default. Turn it off and save to hide “Powered by BluKatt” and the GitHub icon sitewide. A personal language choice here or at sign-in takes priority in this browser. Use up to 48 characters or leave the title blank to reset it. JPG, PNG and WebP images up to 2 MB are cropped to a square. |
+| Appearance | Authorized admins can change the site name, logo and default language. **Show footer attribution** is on by default. Turn it off and save to hide “Powered by BlueKatt-Rag” and the GitHub icon sitewide. A personal language choice here or at sign-in takes priority in this browser. Use up to 48 characters or leave the title blank to reset it. JPG, PNG and WebP images up to 2 MB are cropped to a square. |
 | My account | View your role and change your password. Sessions last seven days. Changing your password ends your other sessions. |
 | My usage | View your balance, daily activity, per-key totals and call log. |
 | Models | Save personal keys. Authorized admins can also manage the allowed models. |
@@ -180,7 +180,7 @@ Source files, backups and indexed passages contain plaintext. Restrict access to
 
 ## REST API
 
-Click your account at the bottom of the sidebar and select **Settings → Developer API**. Create a separate key for each client, copy it once and keep it in a private environment variable. Send `Authorization: Bearer <BluKatt-Rag key>` to `http://127.0.0.1:8000/api/v1`. The `read` scope includes retrieval and source downloads, `chat` adds model calls and `write` adds modifications and deletions. REST and MCP use the same access rules.
+Click your account at the bottom of the sidebar and select **Settings → Developer API**. Create a separate key for each client, copy it once and keep it in a private environment variable. Send `Authorization: Bearer <BlueKatt-Rag key>` to `http://127.0.0.1:8000/api/v1`. The `read` scope includes retrieval and source downloads, `chat` adds model calls and `write` adds modifications and deletions. REST and MCP use the same access rules.
 
 - **Personal keys** use the current site library when `library_id` is omitted. An explicit ID must match that library. Both the key scope and current account permissions must allow the operation. Personal keys cannot manage libraries or rebuild the index.
 - **Global keys** issued by admins with `api` permission cover all libraries within the key scope. Omitting `library_id` selects `default`. Legacy keys without an owner become global keys belonging to the site owner.
@@ -189,12 +189,12 @@ Click your account at the bottom of the sidebar and select **Settings → Develo
 Try the [Python client](examples/client.py) with the reading group note above. Run these commands from the project directory in Bash or Zsh and paste your read key at the prompt.
 
 ```sh
-export BLUKATT_API_KEY="$(python3 -c 'import getpass; print(getpass.getpass("Developer key > "))')"
+export BLUEKATT_API_KEY="$(python3 -c 'import getpass; print(getpass.getpass("Developer key > "))')"
 python3 examples/client.py "reading group"
-unset BLUKATT_API_KEY
+unset BLUEKATT_API_KEY
 ```
 
-The Python example checks `BLUKATT_API_KEY`, `DAMIAO_API_KEY`, then `DAWANG_API_KEY` and uses the first variable that is set.
+The Python example checks `BLUEKATT_API_KEY`, `BLUKATT_API_KEY`, `DAMIAO_API_KEY`, then `DAWANG_API_KEY` and uses the first variable that is set.
 
 The chat endpoint returns JSON by default and streams NDJSON when `stream` is true. Set `"language":"en"` to request an English reply. The default is `zh`. Saved personal model keys are for signed-in web chat only. REST and MCP do not automatically use them. Supply a provider key separately in `X-Model-Key` for REST chat if required. See the [API examples](docs/API.md) for more requests.
 
@@ -210,9 +210,9 @@ The source release excludes local settings, library data, model weights and cont
 
 ## Commercial use, modification and attribution
 
-You can use, modify and redistribute BluKatt-Rag under [Apache-2.0](LICENSE), including in paid products. If you distribute a derivative work, keep the applicable attribution notices from [NOTICE](NOTICE).
+You can use, modify and redistribute BlueKatt-Rag under [Apache-2.0](LICENSE), including in paid products. If you distribute a derivative work, keep the applicable attribution notices from [NOTICE](NOTICE).
 
-> 基于 BluKatt / Based on BluKatt
+> 基于 BlueKatt-Rag / Based on BlueKatt-Rag
 
 The simplest approach is to ship both `LICENSE` and `NOTICE`. You can also put the attribution in the accompanying source code or documentation, or in the part of your interface that normally displays third-party notices. Keep it readable. No homepage credit is required.
 

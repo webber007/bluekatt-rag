@@ -1,7 +1,6 @@
 """Local accounts, registration review and web permissions. API keys are independent."""
 
 import hashlib
-import os
 import re
 import secrets
 import sqlite3
@@ -15,6 +14,8 @@ from uuid import UUID, uuid4
 from email_validator import EmailNotValidError, validate_email
 from fastapi import APIRouter, Depends, HTTPException, Request, Response
 from pydantic import BaseModel, ConfigDict, Field
+
+from .reverse_proxy import deployment_env
 
 LIFETIME = 7 * 86400
 MAX_FAILURES = 8
@@ -33,8 +34,9 @@ def local_setup(request: Request, token: str):
     # A hostname controlled by another site can resolve to loopback. Restrict
     # first enrollment to explicit local origins, even before any cookie exists.
     host = request.headers.get("host", "")
-    expected = os.getenv("BLUKATT_SETUP_TOKEN", "")
-    if (request.scope.get("blukatt_https") and expected and len(expected) >= 32
+    expected = deployment_env("SETUP_TOKEN")
+    if (request.scope.get("bluekatt_https") and len(expected) >= 32
+            and expected != deployment_env("PROXY_TOKEN")
             and secrets.compare_digest(token.encode(), expected.encode())):
         return
     if not re.fullmatch(r"(?:127\.0\.0\.1|localhost|\[::1\])(?::[0-9]{1,5})?", host, re.I):
@@ -284,10 +286,11 @@ class Accounts:
             FROM admins JOIN sessions ON admins.id = sessions.admin
             WHERE sessions.digest = ? AND sessions.expires > ? AND status = 'active'
         """, (presented(request), int(time.time()))).fetchone()
-        expected = request.headers.get("X-Damiao-User")
-        if row and expected in (None, row["id"]):
+        # Older tabs can send the legacy header until reloaded. Reject ambiguous identities.
+        expected = request.headers.getlist("X-BlueKatt-User") + request.headers.getlist("X-Damiao-User")
+        if row and (not expected or expected == [row["id"]]):
             return profile(row)
-        if optional and expected is None:
+        if optional and not expected:
             return None
         raise HTTPException(401, "login_required")
 

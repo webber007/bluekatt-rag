@@ -1,16 +1,16 @@
-# 大蓝猫知识库 · BluKatt-Rag
+# 大蓝猫知识库 · BlueKatt-Rag
 
 **v0.4.2** · [English](README.en.md) · [快速开始](#快速开始) · [技术栈与检索流程](#技术栈与检索流程) · [域名与部署](#域名与部署) · [REST API](docs/API.md) · [MCP](docs/MCP.md) · [参与贡献](CONTRIBUTING.md)
 
-BluKatt-Rag 是一个可以自己部署的中英文知识库。把 TXT、Markdown 和随手记下的笔记放进去，就能查原文、向文档提问，点开回答中的引用查看出处。你也可以通过 REST API 和 MCP，让自己的应用和 AI Agent 使用同一份资料。
+BlueKatt-Rag 是一个可以自己部署的中英文知识库。把 TXT、Markdown 和随手记下的笔记放进去，就能查原文、向文档提问，点开回答中的引用查看出处。你也可以通过 REST API 和 MCP，让自己的应用和 AI Agent 使用同一份资料。
 
 > 我有一只大蓝猫，它每天都在等我回家。
 >
-> 它是一只英国短毛猫。这个项目的名字 BluKatt 就来自它。
+> 它是一只英国短毛猫，BlueKatt-Rag 这个名字就来自它。
 >
 > —— [webber007](https://github.com/webber007)
 
-![大蓝猫知识库的聊天界面，左侧是工作资料和历史对话，输入框旁可切换模型](docs/preview.jpg)
+![大蓝猫知识库的聊天界面，输入框旁可切换模型](docs/preview.jpg)
 
 ## 快速开始
 
@@ -48,7 +48,7 @@ docker compose up -d --build --wait
 
 ## 技术栈与检索流程
 
-BluKatt-Rag 使用检索增强生成（RAG）。当你问「书能续借几天」时，系统先在你有权访问的文档中查找相关片段，再把片段连同问题交给模型，让你能从答案回到当时引用的原文。
+BlueKatt-Rag 使用检索增强生成（RAG）。当你问「书能续借几天」时，系统先在你有权访问的文档中查找相关片段，再把片段连同问题交给模型，让你能从答案回到当时引用的原文。
 
 | 环节 | 技术和实现 |
 | --- | --- |
@@ -88,7 +88,7 @@ python3 scripts/install.py
 
 按提示开启 Nginx、填写域名。可以导入已有 PEM 证书和私钥，也可以使用 Certbot 自动签发和续期。保留 API 的本机绑定和 Qdrant 的内部网络。具体命令见 [HTTPS 部署指南](docs/HTTPS.md)。
 
-首次通过 HTTPS 域名创建主管理员时，请在服务器上私下读取 `.deploy/setup.env` 里的 `BLUKATT_SETUP_TOKEN`，填入安装向导。也可以提前在服务器本机完成初始化。对外开放前请核对注册方式、权限和额度。
+首次通过 HTTPS 域名创建主管理员时，请在服务器上私下读取 `.deploy/setup.env` 里的 `BLUEKATT_SETUP_TOKEN`，填入安装向导。也可以提前在服务器本机完成初始化。对外开放前请核对注册方式、权限和额度。
 
 ### 从旧版升级
 
@@ -96,9 +96,9 @@ python3 scripts/install.py
 
 ## 让 AI Agent 查阅知识库
 
-Codex、Claude Code 等客户端可以通过 MCP 检索和分段读取原文，无需在知识库中配置聊天模型。点击侧栏左下角的账号，选择「设置 → 开发接口 → MCP · AI Agent」，为每个客户端单独创建一个 `read` 密钥。将密钥保存在客户端环境变量 `BLUKATT_API_KEY` 中，复制对应配置后重启客户端。默认地址为 `http://127.0.0.1:8000/mcp`，使用 Streamable HTTP。
+Codex、Claude Code 等客户端可以通过 MCP 检索和分段读取原文，无需在知识库中配置聊天模型。点击侧栏左下角的账号，选择「设置 → 开发接口 → MCP · AI Agent」，为每个客户端单独创建一个 `read` 密钥。将密钥保存在客户端环境变量 `BLUEKATT_API_KEY` 中，复制对应配置后重启客户端。默认地址为 `http://127.0.0.1:8000/mcp`，使用 Streamable HTTP。
 
-试着让 Agent「用 BluKatt 查示例手册，每人能借几本书，借期多久？请附原文和文件名」。个人接口密钥需要检索权限。新增笔记还需 `write` 密钥和上传权限。客户端可能把检索结果发给它使用的模型。详见 [MCP 接入指南与 stdio 配置](docs/MCP.md)。
+试着让 Agent「用 BlueKatt-Rag 查示例手册，每人能借几本书，借期多久？请附原文和文件名」。个人接口密钥需要检索权限。新增笔记还需 `write` 密钥和上传权限。客户端可能把检索结果发给它使用的模型。详见 [MCP 接入指南与 stdio 配置](docs/MCP.md)。
 
 ## 设置与成员
 
@@ -106,7 +106,7 @@ Codex、Claude Code 等客户端可以通过 MCP 检索和分段读取原文，�
 
 | 菜单 | 用途 |
 | --- | --- |
-| 外观与语言 | 有权限的管理员可修改全站标题、头像和默认语言。「显示底部署名」默认开启，关闭并保存后，全站隐藏「基于 BluKatt 搭建」和 GitHub 图标。成员在登录页或这里选择的语言只对当前浏览器生效，优先于全站默认语言。标题最多 48 字，留空恢复默认。头像支持 2 MB 以内的 JPG、PNG、WebP，自动裁成正方形 |
+| 外观与语言 | 有权限的管理员可修改全站标题、头像和默认语言。「显示底部署名」默认开启，关闭并保存后，全站隐藏「基于 BlueKatt-Rag 搭建」和 GitHub 图标。成员在登录页或这里选择的语言只对当前浏览器生效，优先于全站默认语言。标题最多 48 字，留空恢复默认。头像支持 2 MB 以内的 JPG、PNG、WebP，自动裁成正方形 |
 | 我的账号 | 查看账号角色、修改密码。会话有效期为 7 天，修改密码会结束本账号的其他会话 |
 | 我的用量 | 查看余额、每日用量、分密钥统计及调用记录 |
 | 模型设置 | 保存个人密钥，管理员还可管理可用模型 |
@@ -218,7 +218,7 @@ data/
 | 问答 chat | 只读功能，加模型问答 |
 | 全部 write | 问答功能，加上传、笔记、修改、移动、删除和重建索引 |
 
-程序使用 `http://127.0.0.1:8000/api/v1`，将知识库接口密钥放入 `Authorization: Bearer` 请求头。Python 示例优先使用 `BLUKATT_API_KEY`，未设置时依次尝试 `DAMIAO_API_KEY` 和 `DAWANG_API_KEY`。只读搜索示例在 [API 指南](docs/API.md) 中给出了安全设置环境变量的方法。
+程序使用 `http://127.0.0.1:8000/api/v1`，将知识库接口密钥放入 `Authorization: Bearer` 请求头。Python 示例优先使用 `BLUEKATT_API_KEY`，未设置时依次尝试 `BLUKATT_API_KEY`、`DAMIAO_API_KEY` 和 `DAWANG_API_KEY`。只读搜索示例在 [API 指南](docs/API.md) 中给出了安全设置环境变量的方法。
 
 ```sh
 python3 examples/client.py "每位读者能借几本书？"
@@ -240,9 +240,9 @@ python3 examples/client.py "每位读者能借几本书？"
 
 ## 商用、修改与署名
 
-你可以按 [Apache-2.0](LICENSE) 商用、修改和再分发 BluKatt-Rag，包括将它集成到付费产品中。分发衍生版本时，须保留 [NOTICE](NOTICE) 中适用于该版本的署名。
+你可以按 [Apache-2.0](LICENSE) 商用、修改和再分发 BlueKatt-Rag，包括将它集成到付费产品中。分发衍生版本时，须保留 [NOTICE](NOTICE) 中适用于该版本的署名。
 
-> 基于 BluKatt / Based on BluKatt
+> 基于 BlueKatt-Rag / Based on BlueKatt-Rag
 
 最简单的做法是将 `LICENSE` 和 `NOTICE` 一起放进发布包。署名也可以放在随附的源码、文档或产品通常展示第三方声明的界面中，确保接收者能读到即可。无需在首页展示。
 

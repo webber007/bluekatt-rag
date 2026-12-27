@@ -1,4 +1,4 @@
-# 大蓝猫知识库 · BluKatt-Rag 开发接口
+# 大蓝猫知识库 · BlueKatt-Rag 开发接口
 
 本机默认地址为 `http://127.0.0.1:8000/api/v1`。可查阅 [中文接口文档](http://127.0.0.1:8000/docs)、[English API docs](http://127.0.0.1:8000/docs/en) 或 [OpenAPI JSON](http://127.0.0.1:8000/openapi.json)。下文的路径均相对于 `/api/v1`。
 
@@ -13,13 +13,13 @@
 3. 在项目根目录打开 Bash 或 Zsh，执行以下命令。提示时粘贴密钥，输入不会回显。
 
 ```sh
-export BLUKATT_API_KEY="$(python3 -c 'import getpass; print(getpass.getpass("大蓝猫知识库接口密钥 > "))')"
+export BLUEKATT_API_KEY="$(python3 -c 'import getpass; print(getpass.getpass("大蓝猫知识库接口密钥 > "))')"
 python3 examples/client.py "每位读者能借几本书，借期多久？"
 ```
 
 [Python 示例](../examples/client.py) 只使用标准库。它会打印来源文件名、片段编号和原文。示例手册中的借阅上限是 4 本，借期为 21 天。指定其他库或端口可加 `--library 库ID` 和 `--port 8000`。输出可能包含私人资料，请谨慎保存日志。
 
-升级后原有 `dw_` 密钥仍然有效。Python 示例依次检查 `BLUKATT_API_KEY`、`DAMIAO_API_KEY` 和 `DAWANG_API_KEY`，使用第一个已设置的变量。下方的 shell 示例统一使用新变量。
+升级后原有 `dw_` 密钥仍然有效。Python 示例依次检查 `BLUEKATT_API_KEY`、`BLUKATT_API_KEY`、`DAMIAO_API_KEY` 和 `DAWANG_API_KEY`，使用第一个已设置的变量。下方的 shell 示例统一使用新变量。
 
 ## 权限和认证
 
@@ -39,15 +39,15 @@ python3 examples/client.py "每位读者能借几本书，借期多久？"
 
 ```sh
 BASE=http://127.0.0.1:8000/api/v1
-blukatt_api() {
-  printf 'Authorization: Bearer %s\n' "$BLUKATT_API_KEY" |
+bluekatt_api() {
+  printf 'Authorization: Bearer %s\n' "$BLUEKATT_API_KEY" |
     curl --noproxy '*' -sS -H @- "$@"
 }
 
-blukatt_api "$BASE/health"
-blukatt_api "$BASE/libraries"
-blukatt_api "$BASE/documents"
-blukatt_api "$BASE/search" -H 'Content-Type: application/json' \
+bluekatt_api "$BASE/health"
+bluekatt_api "$BASE/libraries"
+bluekatt_api "$BASE/documents"
+bluekatt_api "$BASE/search" -H 'Content-Type: application/json' \
   -d '{"question":"借期多久？"}'
 ```
 
@@ -66,7 +66,7 @@ blukatt_api "$BASE/search" -H 'Content-Type: application/json' \
 使用 `chat` 或 `write` 密钥，个人密钥还需账号具备问答权限。向导或「设置 → 模型设置 → 个人密钥」保存的个人模型密钥跟随账号，仅供登录后的网页问答使用。REST 不会自动使用它。向导选定模型后，初始 `allowed_models` 清单中只有该模型。以下示例假定默认 DeepSeek 模型仍在可用清单中，且已设置仅供 DeepSeek 使用的 `DEEPSEEK_API_KEY`。调用云端模型会将问题、提交的历史和命中的片段发送给对应服务商。
 
 ```sh
-blukatt_api "$BASE/chat" -H 'Content-Type: application/json' \
+bluekatt_api "$BASE/chat" -H 'Content-Type: application/json' \
   -d '{"question":"每人最多借几本书？","stream":false}'
 ```
 
@@ -81,7 +81,7 @@ blukatt_api "$BASE/chat" -H 'Content-Type: application/json' \
 
 ```sh
 MODEL_KEY="$(python3 -c 'import getpass; print(getpass.getpass("DeepSeek 模型密钥 > "))')"
-printf 'Authorization: Bearer %s\nX-Model-Key: %s\n' "$BLUKATT_API_KEY" "$MODEL_KEY" |
+printf 'Authorization: Bearer %s\nX-Model-Key: %s\n' "$BLUEKATT_API_KEY" "$MODEL_KEY" |
   curl --noproxy '*' -sS -N -H @- -H 'Content-Type: application/json' "$BASE/chat" \
     -d '{"provider":"deepseek","question":"可以续借吗？","stream":true}'
 unset MODEL_KEY
@@ -98,9 +98,9 @@ unset MODEL_KEY
 以下两条命令会修改 `default`，请仅在测试实例使用 `write` 密钥执行。个人密钥还需上传权限，且当前库必须是 `default`。写入结果含 `id` 和 `revision`。同库内容重复时返回 `duplicate: true`。
 
 ```sh
-blukatt_api "$BASE/notes" -H 'Content-Type: application/json' \
+bluekatt_api "$BASE/notes" -H 'Content-Type: application/json' \
   -d '{"library_id":"default","text":"图书室每周一闭馆。"}'
-blukatt_api "$BASE/documents?library_id=default" -F 'file=@examples/示例手册.txt'
+bluekatt_api "$BASE/documents?library_id=default" -F 'file=@examples/示例手册.txt'
 ```
 
 | 方法和相对路径 | 说明 |
@@ -119,4 +119,4 @@ blukatt_api "$BASE/documents?library_id=default" -F 'file=@examples/示例手册
 
 先查看 HTTP 状态和响应中的 `detail`。401 时检查接口密钥，若仅问答失败也要检查模型密钥。403 时检查密钥范围、账号权限（`permission_denied`）、当前库（`library_not_allowed`）和可用模型（`model_not_allowed`）。跨站请求也可能被拒绝。404 时检查库与文档 ID。409 表示状态冲突，请重新读取并核对最新版本再决定是否重试。413 表示请求过大，400 或 422 时检查参数和正文格式。502 时检查模型服务和模型密钥，503 时检查 Qdrant 服务。
 
-调用结束后可执行 `unset BLUKATT_API_KEY` 清除当前终端中的变量。如需让密钥失效，在「开发接口」撤销。
+调用结束后可执行 `unset BLUEKATT_API_KEY` 清除当前终端中的变量。如需让密钥失效，在「开发接口」撤销。

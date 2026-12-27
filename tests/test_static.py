@@ -49,11 +49,11 @@ class StaticFileTests(unittest.TestCase):
         client = TestClient(app)
         self.addCleanup(client.close)
         page = client.get("/").raise_for_status().text
-        link = re.search(r'<a id="blukatt-credit".*?</a>', page, flags=re.S).group()
+        link = re.search(r'<a id="bluekatt-credit".*?</a>', page, flags=re.S).group()
         self.assertIn('href="https://github.com/webber007/bluekatt-rag"', link)
         self.assertIn('target="_blank"', link)
         self.assertIn('rel="noopener noreferrer"', link)
-        self.assertIn("基于 BluKatt 搭建", link)
+        self.assertIn("基于 BlueKatt-Rag 搭建", link)
         icon = re.search(r'src="(/assets/[0-9a-f]+/github.svg)"', link).group(1)
         self.assertIn("image/svg+xml", client.get(icon).raise_for_status().headers["content-type"])
 
@@ -71,7 +71,7 @@ class StaticFileTests(unittest.TestCase):
         self.assertIn("大蓝猫知识库", page.text)
         self.assertNotIn("大旺知识库", page.text)
         self.assertNotIn("大喵知识库", page.text)
-        self.assertIn("BLUKATT_API_KEY", page.text)
+        self.assertIn("BLUEKATT_API_KEY", page.text)
         self.assertIn('await import("./app.js")', bootstrap.text)
         for resource in ("session.js", "account.js", "account.css", "messages.js",
                          "server-errors.js", "i18n.js", "reader.svg"):
@@ -90,10 +90,10 @@ class StaticFileTests(unittest.TestCase):
         self.addCleanup(client.close)
         original = client.get("/openapi.json").raise_for_status().json()
         english = client.get("/openapi.en.json").raise_for_status().json()
-        self.assertEqual("BluKatt-Rag API", english["info"]["title"])
+        self.assertEqual("BlueKatt-Rag API", english["info"]["title"])
         self.assertNotRegex(json.dumps(english, ensure_ascii=False), r"[一-龥]")
         self.assertEqual(client.get("/openapi.json").json(), original)
-        self.assertEqual("大蓝猫知识库 · BluKatt-Rag API", original["info"]["title"])
+        self.assertEqual("大蓝猫知识库 · BlueKatt-Rag API", original["info"]["title"])
         for schema in (original, english):
             self.assertEqual(schema["info"]["license"]["identifier"], "Apache-2.0")
             self.assertTrue(all(path.startswith("/api/v1/") for path in schema["paths"]))

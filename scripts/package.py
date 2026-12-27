@@ -4,7 +4,7 @@ from hashlib import sha256
 from zipfile import ZipFile, ZIP_DEFLATED, ZipInfo
 
 ROOT = Path(__file__).resolve().parents[1]
-PROJECT = "blukatt-rag"
+PROJECT = "bluekatt-rag"
 NAME = f"{PROJECT}-0.4.2"
 INCLUDE = (
     ".dockerignore", ".env.example", ".gitattributes", ".gitignore", "Dockerfile", "compose.yaml", "compose.domain.yaml",

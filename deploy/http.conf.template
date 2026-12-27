@@ -7,13 +7,13 @@ server {
 server {
     listen 80 default_server;
     listen [::]:80 default_server;
-    server_name ${BLUKATT_DOMAIN};
+    server_name ${BLUEKATT_DOMAIN};
     access_log off;
-    if ($host != ${BLUKATT_DOMAIN}) { return 444; }
+    if ($host != ${BLUEKATT_DOMAIN}) { return 444; }
 
     location ^~ /.well-known/acme-challenge/ {
         root /var/www/acme;
         try_files $uri =404;
     }
-    location / { return 308 https://${BLUKATT_DOMAIN}$request_uri; }
+    location / { return 308 https://${BLUEKATT_DOMAIN}$request_uri; }
 }

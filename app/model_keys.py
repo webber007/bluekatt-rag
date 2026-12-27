@@ -53,6 +53,7 @@ def _cipher(accounts, db, *, create=False):
 
 
 def _context(user_id, provider, endpoint_id):
+    # The legacy prefix is authenticated data in the v1 storage format. Keep it byte-for-byte stable.
     # These identifiers are a UUID, a server-defined provider ID and a hex digest.
     return f"blukatt-model-key-v1:{user_id}:{provider}:{endpoint_id}".encode("ascii")
 

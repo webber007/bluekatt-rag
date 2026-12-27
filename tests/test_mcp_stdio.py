@@ -17,10 +17,22 @@ if EXAMPLE.is_file():
 class BridgeTests(unittest.TestCase):
     def setUp(self):
         self.key = "dw_" + "x" * 43
-        self.enterContext(patch.dict(os.environ, {"BLUKATT_API_KEY": self.key, "BLUKATT_PORT": "18000"}))
+        self.enterContext(patch.dict(os.environ, {"BLUEKATT_API_KEY": self.key, "BLUEKATT_PORT": "18000"}))
         self.http = self.enterContext(patch.object(mcp_stdio, "HTTPConnection"))
         self.connection = self.http.return_value
         self.bridge = mcp_stdio.Bridge()
+
+    def test_legacy_settings_are_only_used_when_new_names_are_absent(self):
+        legacy = {"BLUKATT_API_KEY": self.key, "BLUKATT_PORT": "18001"}
+        with patch.dict(os.environ, legacy, clear=True):
+            bridge = mcp_stdio.Bridge()
+            self.assertEqual((bridge.key, bridge.port), (self.key, 18001))
+            os.environ.update(BLUEKATT_API_KEY="dw_" + "y" * 43, BLUEKATT_PORT="18002")
+            bridge = mcp_stdio.Bridge()
+            self.assertEqual((bridge.key, bridge.port), (os.environ["BLUEKATT_API_KEY"], 18002))
+            os.environ["BLUEKATT_API_KEY"] = ""
+            with self.assertRaises(ValueError):
+                mcp_stdio.Bridge()
 
     def exchange(self, method, params, result):
         message = {"jsonrpc": "2.0", "id": 0, "method": method, "params": params}
@@ -73,8 +85,8 @@ class BridgeTests(unittest.TestCase):
         self.assertEqual(self.connection.close.call_count, 2)
 
     def test_reject_bad_settings_and_hide_failure_details(self):
-        for name, value in (("BLUKATT_PORT", "8000/path"), ("BLUKATT_PORT", "65536"),
-                            ("BLUKATT_API_KEY", "sk-local-model-key"), ("BLUKATT_API_KEY", "")):
+        for name, value in (("BLUEKATT_PORT", "8000/path"), ("BLUEKATT_PORT", "65536"),
+                            ("BLUEKATT_API_KEY", "sk-local-model-key"), ("BLUEKATT_API_KEY", "")):
             with patch.dict(os.environ, {name: value}), self.assertRaises(ValueError):
                 mcp_stdio.Bridge()
         self.assertEqual(self.bridge.handle(b"bad JSON")["error"]["code"], -32700)

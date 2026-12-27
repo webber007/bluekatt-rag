@@ -77,7 +77,7 @@ async def lifespan(app: FastAPI):
 
 
 app = FastAPI(
-    title="大蓝猫知识库 · BluKatt-Rag API", version="0.4.2", lifespan=lifespan,
+    title="大蓝猫知识库 · BlueKatt-Rag API", version="0.4.2", lifespan=lifespan,
     license_info={"name": "Apache License 2.0", "identifier": "Apache-2.0"},
     description="在「设置 → 开发接口」创建密钥，点 Authorize 输入 dw_ 开头的密钥。"
                 "个人密钥仅可访问当前知识库，并受账号权限限制。全库密钥按授权范围访问所有知识库。"
@@ -205,7 +205,9 @@ class CreateKey(BaseModel):
 
 
 def local_management(request: Request):
-    if (request.headers.get("X-Damiao-UI", request.headers.get("X-Dawang-UI")) != "1"
+    markers = [value for name in ("X-BlueKatt-UI", "X-Damiao-UI", "X-Dawang-UI")
+               for value in request.headers.getlist(name)]
+    if (markers != ["1"]
             or request.headers.get("authorization")
             or request.headers.get("sec-fetch-site") not in (None, "same-origin", "none")):
         raise HTTPException(403, "请在本机网页的「开发接口」中管理密钥。")
@@ -243,7 +245,7 @@ def revoke_key(key_id: UUID, actor=Depends(key_manager)):
 
 
 app.include_router(management)
-bearer = HTTPBearer(scheme_name="BluKattKey", auto_error=False,
+bearer = HTTPBearer(scheme_name="BlueKattKey", auto_error=False,
                     description="在本机页面「开发接口」生成 dw_ 开头的访问密钥。")
 
 
@@ -506,7 +508,7 @@ async def chat_response(request: Request, body: Chat, authorization: str, send_s
 
 
 # The original UI sends the model credential in Authorization. Versioned integrations
-# always authenticate with a BluKatt-Rag key and pass model credentials separately.
+# always authenticate with a BlueKatt-Rag key and pass model credentials separately.
 WEB_PERMISSIONS = {
     health: (), libraries: (), create_library: ("libraries",), rename_library: ("libraries",),
     remove_library: ("libraries",), reindex: ("libraries",), documents: ("search", "edit", "delete"),

@@ -85,7 +85,7 @@ class Mail:
     def send_code(self, email, code):
         if self.mode() != "email":
             raise HTTPException(503, "mail_not_configured")
-        self.deliver(self.config, email, "BluKatt-Rag 登录邮箱验证 / Verify your email",
+        self.deliver(self.config, email, "BlueKatt-Rag 登录邮箱验证 / Verify your email",
                      f"你的注册验证码为 {code}，10 分钟内有效。请勿转发。若未申请注册，请忽略本邮件。\n\n"
                      f"Your registration code is {code}. It expires in 10 minutes. "
                      "Keep it private. Ignore this email if you did not request it.")
@@ -131,5 +131,5 @@ def save_settings(body: Settings, request: Request):
 @router.post("/test", status_code=204)
 def test_delivery(body: DeliveryTest, request: Request):
     mail = request.app.state.mail
-    mail.deliver(mail.prepare(body.settings, test=True), body.recipient, "BluKatt-Rag SMTP 测试 / SMTP test",
+    mail.deliver(mail.prepare(body.settings, test=True), body.recipient, "BlueKatt-Rag SMTP 测试 / SMTP test",
                  "你的知识库已成功发送测试邮件。\n\nYour knowledge base sent this test successfully.")

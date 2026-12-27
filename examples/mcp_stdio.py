@@ -1,7 +1,7 @@
-"""Connect a stdio-only MCP client to BluKatt-Rag's stateless JSON endpoint.
+"""Connect a stdio-only MCP client to BlueKatt-Rag's stateless JSON endpoint.
 
-Launch with Python 3.10+ and BLUKATT_API_KEY in the environment. The optional
-BLUKATT_PORT selects a different local Compose port. No packages are required.
+Launch with Python 3.10+ and BLUEKATT_API_KEY in the environment. The optional
+BLUEKATT_PORT selects a different local Compose port. No packages are required.
 """
 
 import base64
@@ -27,12 +27,12 @@ def name_header(value):
 
 class Bridge:
     def __init__(self):
-        self.key = os.environ.get("BLUKATT_API_KEY", "").strip()
-        port = os.environ.get("BLUKATT_PORT", "8000")
+        self.key = os.environ.get("BLUEKATT_API_KEY", os.environ.get("BLUKATT_API_KEY", "")).strip()
+        port = os.environ.get("BLUEKATT_PORT", os.environ.get("BLUKATT_PORT", "8000"))
         if not re.fullmatch(r"dw_[A-Za-z0-9_-]{43}", self.key):
-            raise ValueError("Set BLUKATT_API_KEY to a BluKatt-Rag developer key.")
+            raise ValueError("Set BLUEKATT_API_KEY to a BlueKatt-Rag developer key.")
         if not re.fullmatch("[0-9]{1,5}", port) or not 1 <= int(port) <= 65535:
-            raise ValueError("BLUKATT_PORT must be a local port between 1 and 65535.")
+            raise ValueError("BLUEKATT_PORT must be a local port between 1 and 65535.")
         self.port = int(port)
         self.version = None
 
@@ -48,7 +48,7 @@ class Bridge:
         try:
             reply = self.forward(msg, line)
         except (OSError, HTTPException):
-            reply = error(msg.get("id"), "Cannot reach BluKatt-Rag. Check Docker and BLUKATT_PORT.")
+            reply = error(msg.get("id"), "Cannot reach BlueKatt-Rag. Check Docker and BLUEKATT_PORT.")
         except (ValueError, RecursionError):
             reply = error(msg.get("id"), "Invalid MCP message.")
         # Notifications have no JSON-RPC response, even on a failed POST.
@@ -92,21 +92,21 @@ class Bridge:
             if "id" not in msg:
                 return None
             if response.status != 200:
-                reason = {401: "Check BLUKATT_API_KEY.", 403: "Check key permissions."}
-                return error(request_id, f"BluKatt-Rag HTTP {response.status}. "
+                reason = {401: "Check BLUEKATT_API_KEY.", 403: "Check key permissions."}
+                return error(request_id, f"BlueKatt-Rag HTTP {response.status}. "
                              + reason.get(response.status, "Check the local MCP service."))
             reply = json.load(response)
         finally:
             connection.close()
         if (not isinstance(reply, dict) or reply.get("jsonrpc") != "2.0"
                 or reply.get("id") != request_id):
-            return error(request_id, "Invalid BluKatt-Rag response.")
+            return error(request_id, "Invalid BlueKatt-Rag response.")
         if "error" in reply:
             detail = reply["error"]
             code = detail.get("code") if isinstance(detail, dict) else None
-            return error(request_id, "BluKatt-Rag rejected the request.", code if type(code) is int else -32000)
+            return error(request_id, "BlueKatt-Rag rejected the request.", code if type(code) is int else -32000)
         if not isinstance(reply.get("result"), dict):
-            return error(request_id, "Missing BluKatt-Rag result.")
+            return error(request_id, "Missing BlueKatt-Rag result.")
         if method == "initialize":
             self.version = reply["result"].get("protocolVersion")
         return reply

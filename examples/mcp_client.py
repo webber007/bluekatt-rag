@@ -1,4 +1,4 @@
-"""Search local BluKatt-Rag via the official MCP Python SDK (mcp==2.4.1)."""
+"""Search local BlueKatt-Rag via the official MCP Python SDK (mcp==2.4.1)."""
 
 import argparse
 import asyncio
@@ -38,23 +38,23 @@ async def search(query, library_id, key, port):
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Search a local BluKatt-Rag library via MCP.")
+    parser = argparse.ArgumentParser(description="Search a local BlueKatt-Rag library via MCP.")
     parser.add_argument("query")
     parser.add_argument("--library", help="Library ID (personal keys use the current library by default)")
     args = parser.parse_args()
-    key = os.environ.get("BLUKATT_API_KEY", "").strip()
-    port = os.environ.get("BLUKATT_PORT", "8000")
+    key = os.environ.get("BLUEKATT_API_KEY", os.environ.get("BLUKATT_API_KEY", "")).strip()
+    port = os.environ.get("BLUEKATT_PORT", os.environ.get("BLUKATT_PORT", "8000"))
     if not re.fullmatch(r"dw_[A-Za-z0-9_-]{43}", key):
-        parser.error("Set BLUKATT_API_KEY to a BluKatt-Rag developer key.")
+        parser.error("Set BLUEKATT_API_KEY to a BlueKatt-Rag developer key.")
     if not re.fullmatch(r"[0-9]{1,5}", port) or not 1 <= int(port) <= 65535:
-        parser.error("BLUKATT_PORT must be a local port between 1 and 65535.")
+        parser.error("BLUEKATT_PORT must be a local port between 1 and 65535.")
     if not args.query.strip() or len(args.query) > 4000:
         parser.error("Enter a query of 1 to 4000 characters.")
     try:
         data = asyncio.run(search(args.query, args.library, key, int(port)))
     except Exception:
         # SDK exceptions can include server messages. Keep credentials out of diagnostics.
-        sys.exit("MCP search failed. Check Docker, BLUKATT_PORT, BLUKATT_API_KEY and the library ID.")
+        sys.exit("MCP search failed. Check Docker, BLUEKATT_PORT, BLUEKATT_API_KEY and the library ID.")
     print(json.dumps(data, ensure_ascii=False, indent=2).replace(key, "[redacted]"))
 
 

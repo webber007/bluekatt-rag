@@ -8,7 +8,7 @@ export function initAccess({$, el, request, confirmAction, currentLibrary}) {
   const secret = $("#access-secret"), scope = $("#access-scope"), name = $("#access-name");
   const labels = {read:t("只读"), chat:t("问答"), write:t("全部")};
   const endpoint = "/api/access-keys";
-  const headers = {"X-Damiao-UI":"1"};
+  const headers = {"X-BlueKatt-UI":"1"};
   const base = location.origin + "/api/v1";
   const mcp = location.origin + "/mcp";
   const client = $("#mcp-client");
@@ -32,13 +32,13 @@ export function initAccess({$, el, request, confirmAction, currentLibrary}) {
   // Examples only contain references to the client's environment variable.
   function showMcpConfig() {
     $("#mcp-config").textContent = client.value === "claude"
-      ? JSON.stringify({mcpServers:{blukatt:{
-          type:"http", url:mcp, headers:{Authorization:"Bearer ${BLUKATT_API_KEY}"}
+      ? JSON.stringify({mcpServers:{bluekatt:{
+          type:"http", url:mcp, headers:{Authorization:"Bearer ${BLUEKATT_API_KEY}"}
         }}}, null, 2)
       : [
-        "[mcp_servers.blukatt]",
+        "[mcp_servers.bluekatt]",
         "url = " + JSON.stringify(mcp),
-        'bearer_token_env_var = "BLUKATT_API_KEY"'
+        'bearer_token_env_var = "BLUEKATT_API_KEY"'
       ].join("\n");
   }
   function showMode(useMcp) {
@@ -110,7 +110,7 @@ export function initAccess({$, el, request, confirmAction, currentLibrary}) {
     const body = JSON.stringify({question:t("请介绍一下当前知识库"), library_id:currentLibrary()});
     $("#access-example").textContent = [
       'curl -fsS "' + base + '/search"',
-      '  -H "Authorization: Bearer $BLUKATT_API_KEY"',
+      '  -H "Authorization: Bearer $BLUEKATT_API_KEY"',
       '  -H "Content-Type: application/json"',
       "  -d '" + body.replaceAll("'", "'\\''") + "'"
     ].join(" \\" + "\n");

@@ -8,9 +8,9 @@ export const brandTitle = () => brand.title || t("大蓝猫知识库");
 export const brandImage = () => brand.avatar || original;
 
 export function renderAttribution() {
-  const link = $("#blukatt-credit");
-  link.querySelector("span").textContent = t("基于 BluKatt 搭建");
-  link.title = t("在新标签页打开 BluKatt 的 GitHub 仓库");
+  const link = $("#bluekatt-credit");
+  link.querySelector("span").textContent = t("基于 BlueKatt-Rag 搭建");
+  link.title = t("在新标签页打开 BlueKatt-Rag 的 GitHub 仓库");
   link.hidden = brand.show_attribution !== true;
 }
 

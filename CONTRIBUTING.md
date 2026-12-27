@@ -11,7 +11,7 @@ We welcome bug reports, tests, documentation and code changes. See the [README](
 Use a separate working copy with an empty `data/` directory and synthetic documents. A separate Compose project and port isolate containers and named volumes. Bind mounts still point to the working copy. Run the commands below from the project root in one shell.
 
 ```sh
-export COMPOSE_PROJECT_NAME=blukatt-dev
+export COMPOSE_PROJECT_NAME=bluekatt-dev
 export RAG_PORT=18000
 docker compose config --quiet
 docker compose up -d --build --wait
@@ -28,9 +28,9 @@ docker compose run --rm --no-deps -e RUN_INTEGRATION=1 \
   -v "$PWD/examples:/srv/examples:ro" api python -m unittest discover -s tests -v
 ```
 
-按 [MCP 指南](docs/MCP.md)在测试实例创建临时 `read` 密钥。确认复制的配置指向 `http://127.0.0.1:18000/mcp`，使用 Python 示例时先执行 `export BLUKATT_PORT=18000`。验证只读客户端能查到示例原文且看不到 `add_note`。用单独的 `write` 测试密钥验证新增笔记，然后撤销两个密钥并确认后续请求被拒绝。
+按 [MCP 指南](docs/MCP.md)在测试实例创建临时 `read` 密钥。确认复制的配置指向 `http://127.0.0.1:18000/mcp`，使用 Python 示例时先执行 `export BLUEKATT_PORT=18000`。验证只读客户端能查到示例原文且看不到 `add_note`。用单独的 `write` 测试密钥验证新增笔记，然后撤销两个密钥并确认后续请求被拒绝。
 
-Follow the [MCP guide](docs/MCP.md) to create a temporary `read` key on the test instance. Check that the copied URL is `http://127.0.0.1:18000/mcp`. Run `export BLUKATT_PORT=18000` before using the Python examples. Verify that the read client finds the sample text and cannot see `add_note`. Try creating a note with a separate test `write` key. Revoke both keys and verify that subsequent requests fail.
+Follow the [MCP guide](docs/MCP.md) to create a temporary `read` key on the test instance. Check that the copied URL is `http://127.0.0.1:18000/mcp`. Run `export BLUEKATT_PORT=18000` before using the Python examples. Verify that the read client finds the sample text and cannot see `add_note`. Try creating a note with a separate test `write` key. Revoke both keys and verify that subsequent requests fail.
 
 ## 设置与权限测试 · Settings and access checks
 
@@ -73,6 +73,6 @@ Use separate browser profiles for the owner and a test member. Check that the ac
 
 Check that the source archive root and the API image’s `/srv/` directory contain identical copies of `LICENSE`, `NOTICE` and `THIRD_PARTY.md` from the release.
 
-在项目根目录运行 `python3 scripts/package.py`，按清单生成 `dist/blukatt-rag-0.4.2.zip` 和 SHA-256 校验文件。发布前检查归档中的文件、截图和示例均不包含真实个人资料、邮箱、SMTP 和模型代理凭证、个人模型密钥、加密主密钥、部署码或内部地址。不要压缩整个工作目录。
+在项目根目录运行 `python3 scripts/package.py`，按清单生成 `dist/bluekatt-rag-0.4.2.zip` 和 SHA-256 校验文件。发布前检查归档中的文件、截图和示例均不包含真实个人资料、邮箱、SMTP 和模型代理凭证、个人模型密钥、加密主密钥、部署码或内部地址。不要压缩整个工作目录。
 
-Run `python3 scripts/package.py` at the project root. The script packages an explicit selection of source paths in `dist/blukatt-rag-0.4.2.zip` and writes a SHA-256 checksum. Inspect the archive, images and examples for personal data, email addresses, SMTP and model proxy credentials, personal model keys, encryption master keys, setup codes and private endpoints before publication.
+Run `python3 scripts/package.py` at the project root. The script packages an explicit selection of source paths in `dist/bluekatt-rag-0.4.2.zip` and writes a SHA-256 checksum. Inspect the archive, images and examples for personal data, email addresses, SMTP and model proxy credentials, personal model keys, encryption master keys, setup codes and private endpoints before publication.

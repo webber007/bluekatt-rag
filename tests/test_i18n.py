@@ -35,7 +35,8 @@ class TranslationTests(unittest.TestCase):
                     self.assertEqual(sorted(re.findall(r"{\w+}", source)), sorted(re.findall(r"{\w+}", english)))
                     self.assertNotIn(source, dictionary)
                 dictionary[source] = english
-        self.assertEqual(dictionary["大蓝猫知识库"], "BluKatt-Rag")
+        self.assertEqual(dictionary["大蓝猫知识库"], "BlueKatt-Rag")
+        self.assertEqual(dictionary["基于 BlueKatt-Rag 搭建"], "Powered by BlueKatt-Rag")
         self.assertFalse(parser.strings - dictionary.keys(), parser.strings - dictionary.keys())
         for name in ("app.js", "models.js", "library-ui.js", "api-access.js", "account.js", "start.js", "branding.js", "settings.js", "mail.js", "usage.js", "model-proxy.js", "onboarding.js"):
             module = (STATIC / name).read_text(encoding="utf-8")

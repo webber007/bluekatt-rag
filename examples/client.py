@@ -1,4 +1,4 @@
-"""仅用 Python 标准库搜索本机大蓝猫知识库。密钥从 BLUKATT_API_KEY 读取。"""
+"""仅用 Python 标准库搜索本机大蓝猫知识库。密钥从 BLUEKATT_API_KEY 读取。"""
 
 import argparse
 import json
@@ -9,10 +9,10 @@ from http.client import HTTPConnection, HTTPException
 
 def search(question, library_id=None, port=8000):
     # An explicitly set key takes precedence, even when empty or invalid.
-    names = ("BLUKATT_API_KEY", "DAMIAO_API_KEY", "DAWANG_API_KEY")
+    names = ("BLUEKATT_API_KEY", "BLUKATT_API_KEY", "DAMIAO_API_KEY", "DAWANG_API_KEY")
     key = next((os.environ[name] for name in names if name in os.environ), "").strip()
     if not key.startswith("dw_") or not all("!" <= char <= "~" for char in key):
-        raise ValueError("请将「开发接口」创建的 dw_ 密钥设为 BLUKATT_API_KEY。")
+        raise ValueError("请将「开发接口」创建的 dw_ 密钥设为 BLUEKATT_API_KEY。")
     if not question.strip() or len(question) > 4000:
         raise ValueError("请输入 1 至 4000 字的检索问题。")
     if not 1 <= port <= 65535:

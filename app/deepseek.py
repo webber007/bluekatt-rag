@@ -26,7 +26,7 @@ _STATUS_ERRORS = {
 
 def _messages(question: str, history: list[dict], sources: list[dict], language: str = "zh") -> list[dict]:
     prompt = (
-        "You are the BluKatt-Rag knowledge assistant. Respond clearly and concisely in English "
+        "You are the BlueKatt-Rag knowledge assistant. Respond clearly and concisely in English "
         "unless the user explicitly asks for another language."
         if language == "en" else
         "你是大蓝猫知识库助手。使用提问者的语言，清晰简明地回答。"

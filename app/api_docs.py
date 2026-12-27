@@ -45,7 +45,7 @@ def add_english_docs(app: FastAPI):
     def english_schema():
         schema = _translate(app.openapi())
         schema["info"].update(
-            title="BluKatt-Rag API",
+            title="BlueKatt-Rag API",
             description="Create a key in Settings → Developer API. Select Authorize and paste "
                         "the dw_ key. Personal keys can access the published library within the account's "
                         "permissions. Shared keys apply to every library within their scope. Use X-Model-Key "
@@ -55,4 +55,4 @@ def add_english_docs(app: FastAPI):
 
     @app.get("/docs/en", include_in_schema=False)
     def english_docs():
-        return get_swagger_ui_html(openapi_url="/openapi.en.json", title="BluKatt-Rag API")
+        return get_swagger_ui_html(openapi_url="/openapi.en.json", title="BlueKatt-Rag API")

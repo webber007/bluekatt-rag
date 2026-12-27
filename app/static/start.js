@@ -197,7 +197,7 @@ async function start() {
   if (!user) return showLogin("login");
   // Don't read chat history, credentials or request any library data on the login screen.
   workspace = await import("./app.js");
-  $("#footer-meta").append($("#blukatt-credit"));
+  $("#footer-meta").append($("#bluekatt-credit"));
   document.body.classList.remove("locked");
   $("#gate").remove();
   try {
