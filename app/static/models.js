@@ -1,4 +1,4 @@
-import {readBrowserKey, saveBrowserKey, clearBrowserKey} from "./key-store.js";
+import {personalKey, updatePersonalKey} from "./key-store.js";
 import {t} from "./i18n.js";
 import {storageKey, apiFetch, can} from "./session.js";
 
@@ -28,16 +28,7 @@ function preferences() {
   catch { return {}; }
 }
 
-async function migrateDeepSeek(notify) {
-  try {
-    const key = JSON.parse(sessionStorage.getItem(storageKey("zhiye.key")));
-    if (!key) return;
-    await saveBrowserKey(key, {migrate:true});
-    sessionStorage.removeItem(storageKey("zhiye.key"));
-  } catch { notify(t("旧密钥尚未转存，请允许网站存储后刷新页面。")); }
-}
-
-// Global provider/model pairs are edited independently of this browser's keys.
+// The shared model list is independent of each member's personal keys.
 function modelManager(panel, providers, allowed, saved) {
   const description = node("p", t("所有成员只能选用下列模型。添加或移除立即生效，不会共享个人密钥。"));
   const add = node("form"), service = node("select"), model = $("#model-input"), submit = node("button", t("添加模型"));
@@ -169,7 +160,7 @@ export function initModels({notify, icon, openSettings}) {
 
   let providers, serverKey, entries = [], revision = 0, editingEndpoint;
   let profile = preferences(), active = null;
-  const ready = chat ? migrateDeepSeek(notify) : Promise.resolve();
+  let keyState = {};
   const manager = manage ? modelManager(panel, () => providers, () => entries, update) : null;
   if (!manage) {
     $('label[for="model-input"]').remove();
@@ -243,7 +234,10 @@ export function initModels({notify, icon, openSettings}) {
 
   function reset() {
     revision++;
+    keyState = {};
     key.value = "";
+    key.placeholder = "sk-…";
+    $("#key-storage").textContent = "";
     key.disabled = submit.disabled = true;
     editingEndpoint = null;
     forget.hidden = true;
@@ -251,10 +245,17 @@ export function initModels({notify, icon, openSettings}) {
     message(info);
   }
 
-  async function credential(id) {
-    await ready;
-    if (providers[id].auth === "none") return "";
-    return readBrowserKey(id, providers[id].endpoint_id);
+  function renderKey(state) {
+    keyState = state;
+    key.value = "";
+    visible(false);
+    key.placeholder = state.saved ? t("已保存，留空保留原密钥") : state.legacy ? t("可转存浏览器中的密钥") : "sk-…";
+    forget.hidden = !(state.saved || state.different || state.legacy);
+    $("#key-storage").textContent = state.saved ? t("密钥已加密保存到当前账号，换浏览器登录也能使用。") :
+      state.legacy ? t("此浏览器有旧密钥。点击「保存并选用」将其加密保存到当前账号。") :
+      state.different ? t("已保存的密钥属于其他服务地址，不会用于当前地址。") :
+      t("密钥将加密保存在部署服务器上，仅供当前账号使用。");
+    if (state.localError) message(info, t("无法访问浏览器中的旧密钥，请检查网站存储权限。"), true);
   }
 
   async function edit() {
@@ -272,14 +273,12 @@ export function initModels({notify, icon, openSettings}) {
     $("#get-key").hidden = id !== "deepseek";
     $("#model-endpoint").textContent = p.origin + (noKey ? t(" · 使用已安装的模型，无需密钥。") : "");
     try {
-      const saved = await credential(id);
+      const state = noKey ? {} : await personalKey(id, p.endpoint_id);
       if (turn !== revision) return;
-      key.value = saved;
-      forget.hidden = !saved;
+      renderKey(state);
     } catch {
       if (turn !== revision) return;
-      message(info, t("无法读取已保存的密钥，请检查网站存储权限。"), true);
-      forget.hidden = false;
+      return message(info, t("无法读取账号密钥状态，请重新打开模型设置。"), true);
     }
     if (changed(id)) message(info, t("服务地址已变更，请确认新地址后保存。"), true);
     key.disabled = noKey;
@@ -336,26 +335,27 @@ export function initModels({notify, icon, openSettings}) {
   async function saveKey(clear) {
     const turn = revision, entry = find(select.value);
     if (!entry || form.inert || submit.disabled) return;
-    const id = entry.provider, p = providers[id], value = clear || p.auth === "none" ? "" : key.value.trim();
+    const id = entry.provider, p = providers[id];
+    const value = clear || p.auth === "none" ? "" : key.value.trim() || keyState.legacy || "";
     if (editingEndpoint !== p.endpoint_id) return message(info, t("请重新打开设置并确认服务地址。"), true);
-    if (!clear && ((needsKey(id) && !value) || /[^!-~]/.test(value) || value.startsWith("dw_"))) {
+    if (!clear && ((needsKey(id) && !value && !keyState.saved) || /[^!-~]/.test(value) || value.startsWith("dw_"))) {
       return message(info, t("请填写有效的 API Key。"), true);
     }
     form.inert = true;
+    let next = keyState;
     try {
-      if (value) await saveBrowserKey(value, {provider:id, endpoint:p.endpoint_id});
-      else if (!forget.hidden) await clearBrowserKey(id);
-    } catch {
-      if (turn === revision) message(info, clear ? t("无法清除密钥，请检查网站存储权限。") :
-        t("无法保存密钥，请允许网站存储后重试。"), true);
+      if (clear || value) next = await updatePersonalKey(id, p.endpoint_id, clear ? null : value);
+    } catch (error) {
+      if (turn === revision) message(info,
+        error.message === "model_endpoint_changed" ? t("请重新打开设置并确认服务地址。") :
+        error.message === "invalid_model_key" ? t("请填写有效的 API Key。") :
+        clear ? t("无法清除账号密钥，请稍后重试。") : t("无法保存账号密钥，请检查服务后重试。"), true);
       return;
     } finally { form.inert = false; }
     if (turn !== revision) return;
-    visible(false);
-    key.value = value;
-    forget.hidden = !value;
-    message(info, clear ? t("已清除浏览器中的 {provider} 密钥", {provider:t(p.name)}) :
+    message(info, clear ? t("已清除当前账号的 {provider} 密钥", {provider:t(p.name)}) :
       remember(entry, true) || t("已保存 {provider} 设置", {provider:t(p.name)}));
+    renderKey(next);
   }
   forget.onclick = () => saveKey(true);
   form.onsubmit = event => { event.preventDefault(); saveKey(false); };
@@ -369,13 +369,16 @@ export function initModels({notify, icon, openSettings}) {
       return null;
     }
     const id = entry.provider, endpoint = providers[id].endpoint_id;
-    const apiKey = await credential(id).catch(() => "");
+    let state;
+    try { state = providers[id].auth === "none" ? {} : await personalKey(id, endpoint); }
+    catch { notify(t("无法读取账号密钥状态，请重新打开模型设置。")); return null; }
     if (active !== pair(entry) || endpoint !== providers[id].endpoint_id) return null;
-    if (changed(id) || (needsKey(id) && !apiKey)) {
+    if (changed(id) || (state.different && profile[id]?.endpoint !== endpoint) ||
+        (needsKey(id) && !state.saved && !state.legacy)) {
       openSettings("config");
       return null;
     }
-    return {provider:id, endpoint_id:endpoint, model:entry.model, apiKey};
+    return {provider:id, endpoint_id:endpoint, model:entry.model, apiKey:state.legacy || ""};
   }
 
   return {update, forChat};

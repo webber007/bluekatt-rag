@@ -12,6 +12,21 @@ from app.main import app, asset_version
 
 
 class StaticFileTests(unittest.TestCase):
+    def test_account_menu_in_sidebar_contains_role_settings_and_sign_out(self):
+        client = TestClient(app)
+        self.addCleanup(client.close)
+        page = client.get("/").raise_for_status().text
+        sidebar = page.split('<aside id="sidebar">', 1)[1].split('</aside>', 1)[0]
+        trigger, popup = sidebar.split('<div id="account-popup" hidden>', 1)
+        self.assertIn('id="identity" aria-haspopup="menu" aria-expanded="false" aria-controls="account-menu"', trigger)
+        self.assertIn('id="who"', trigger)
+        self.assertIn('id="account-role"', popup)
+        self.assertIn('id="account-menu" role="menu"', popup)
+        self.assertEqual(popup.count('role="menuitem"'), 2)
+        for control in ("settings", "menu-logout"):
+            self.assertIn(f'id="{control}"', popup)
+            self.assertEqual(page.count(f'id="{control}"'), 1)
+
     def test_document_management_is_only_in_library_settings(self):
         client = TestClient(app)
         self.addCleanup(client.close)

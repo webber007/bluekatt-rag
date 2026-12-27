@@ -18,8 +18,7 @@ export const setupMessages = {
   "完成设置":"Finish setup",
   "下一步":"Next",
   "Ollama 使用本机安装的模型，无需 API Key。":"Ollama uses locally installed models and needs no API key.",
-  "此页面无法加密保存密钥。请稍后通过 HTTPS 或本机地址设置。":"This page can’t encrypt API keys. Add your key later over HTTPS or localhost.",
-  "密钥只在此浏览器中加密保存，其他成员需自行配置。":"Your key is encrypted in this browser. Other members can add their own keys.",
+  "请通过 HTTPS 或本机地址设置密钥。":"Use HTTPS or localhost to add your key.",
   "暂时无法读取模型服务，进入知识库后可在设置中配置。":"The provider list is unavailable. You can set up a model later in Settings.",
-  "知识库已创建，但浏览器未能保存密钥。请在模型设置中重新填写。":"Your knowledge base is ready, but the browser couldn’t save the key. Enter it again in Models."
+  "知识库已创建，但账号密钥未保存。请在模型设置中重新填写。":"Your knowledge base is ready, but your account key wasn’t saved. Enter it again in Models."
 };

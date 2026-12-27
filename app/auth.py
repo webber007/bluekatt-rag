@@ -230,6 +230,11 @@ class Accounts:
                     digest BLOB PRIMARY KEY, admin TEXT NOT NULL REFERENCES admins(id) ON DELETE CASCADE,
                     expires INTEGER NOT NULL
                 );
+                CREATE TABLE IF NOT EXISTS model_keys (
+                    user_id TEXT NOT NULL REFERENCES admins(id) ON DELETE CASCADE,
+                    provider TEXT NOT NULL, endpoint_id TEXT NOT NULL, ciphertext BLOB,
+                    PRIMARY KEY (user_id, provider)
+                );
                 CREATE TABLE IF NOT EXISTS attempts (
                     client TEXT PRIMARY KEY, failures INTEGER NOT NULL, expires INTEGER NOT NULL
                 );

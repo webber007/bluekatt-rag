@@ -52,8 +52,8 @@ Only the API receives the code. It stops working once the owner account exists. 
 
 ## 维护和关闭 · Maintenance
 
-- 访问 `https://kb.example.com/healthz` 检查应用。切换到域名后需要重新登录。浏览器端的模型密钥、聊天记录和偏好按网站隔离。先核对注册方式、成员权限及模型用量限制，再开放注册。
-- Visit `https://kb.example.com/healthz` to check the app. Sign in again on the new hostname. Browser-saved model keys, chats and preferences are scoped to each site. Review registration, permissions and usage limits before opening sign-ups.
+- 访问 `https://kb.example.com/healthz` 检查应用。切换到域名后重新登录同一账号，即可继续使用此部署上已保存的个人模型密钥。聊天记录、偏好和未迁移的旧密钥按网站隔离。迁移旧密钥时，请在原浏览器的原地址进入「设置 → 模型设置 → 个人密钥」，选择对应服务并点击「保存并选用」。先核对注册方式、成员权限及模型用量限制，再开放注册。
+- Visit `https://kb.example.com/healthz` to check the app. Sign in with the same account on the new hostname to keep using personal model keys saved on this deployment. Chats, preferences and unmigrated keys stay with the original site. To migrate an old key, open **Settings → Models → Personal keys** at the original address in the original browser, select the provider and click **Save and use**. Review registration, permissions and usage limits before opening sign-ups.
 - 升级时重复执行所选安装命令，确保 API 和 Nginx 同时读取代理设置。排查时可用下面的状态与日志命令。请勿公开完整 `docker compose config`、容器环境、`nginx -T` 或日志。将 `.deploy/` 目录及其备份视为机密，它包含私钥、ACME 账号及代理凭证。原始私钥也请放在仓库外。
 - Repeat the chosen installation command for upgrades so both the API and Nginx load the proxy settings. Use the status and log commands below to troubleshoot. Keep full Compose configuration, container environments, `nginx -T` output and logs private. Protect `.deploy/` and its backups. They contain private keys, ACME account data and proxy credentials. Keep the original private key outside the repository.
 

@@ -6,10 +6,12 @@ import {initAccess} from "./api-access.js";
 import {t, displayName, isEnglish, localError} from "./i18n.js";
 import {brandImage, brandTitle} from "./branding.js";
 import {initSettings} from "./settings.js";
+import {initAccount} from "./account.js";
 import {storageKey, apiFetch, can} from "./session.js";
 
 const $ = selector => document.querySelector(selector);
 const icons = {
+  logout: '<path d="M10 4H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h5M9 12h12m-5-5 5 5-5 5"/>',
   network: '<rect x="9" y="3" width="6" height="6" rx="1"/><rect x="2" y="16" width="6" height="5" rx="1"/><rect x="16" y="16" width="6" height="5" rx="1"/><path d="M12 9v3M5 16v-4h14v4"/>',
   chart: '<path d="M3 3v18h18M8 15v-4m5 4V5m5 10V8"/>',
   sliders: '<path d="M3 7h4m5 0h9M3 17h9m5 0h4"/><circle cx="9.5" cy="7" r="2.5"/><circle cx="14.5" cy="17" r="2.5"/>',
@@ -90,6 +92,7 @@ const input = $("#question");
 const stage = $("#stage");
 const smallScreen = matchMedia("(max-width: 800px)");
 const openSettings = initSettings({$, dismissSide});
+const closeAccountMenu = initAccount(openSettings);
 const models = initModels({notify, icon, openSettings});
 const listAllowed = ["search","edit","delete"].some(can);
 const canCompose = ["chat","search","upload"].some(can);
@@ -136,6 +139,7 @@ async function request(url, options) {
   }
   if (!response.ok) {
     const error = await response.json().catch(() => ({}));
+    if (error.detail === "model_key_unavailable") throw new Error(t("无法解密账号密钥，请联系管理员检查服务器上的主密钥。"));
     const friendly = {quota_exhausted:"Token 余额不足，请联系管理员增加额度。", model_not_allowed:"当前模型已停用，请选择其他模型。", library_not_allowed:"当前知识库已切换，请刷新后重试。", permission_denied:"你没有执行此操作的权限。"};
     if (Object.hasOwn(friendly, error.detail)) throw new Error(t(friendly[error.detail]));
     throw new Error(typeof error.detail === "string" ? localError(error.detail) : t("请求失败，请检查输入或稍后再试。"));
@@ -144,12 +148,16 @@ async function request(url, options) {
 }
 
 function toggleSide(open) {
+  if (!open) closeAccountMenu();
   document.body.classList.toggle("expanded", open && smallScreen.matches);
   document.body.classList.toggle("collapsed", !open && !smallScreen.matches);
 }
 $("#open-side").onclick = () => toggleSide(true);
 $("#close-side").onclick = $("#scrim").onclick = () => toggleSide(false);
-smallScreen.onchange = () => document.body.classList.remove("expanded", "collapsed");
+smallScreen.onchange = () => {
+  closeAccountMenu();
+  document.body.classList.remove("expanded", "collapsed");
+};
 function dismissSide() { if (smallScreen.matches) toggleSide(false); }
 document.querySelectorAll("[data-close]").forEach(b => b.onclick = () => b.closest("dialog").close());
 

@@ -9,9 +9,9 @@ Use an MCP client on the same computer to find source passages or save a note yo
 1. 打开[本机页面](http://127.0.0.1:8000/)，首次安装可在向导的「对话模型」步骤点「稍后设置」。登录后把[示例手册](../examples/示例手册.txt)上传到默认知识库。
 
    Open the [local app](http://127.0.0.1:8000/). On first launch, you can choose **Set up later** at the **Chat model** step. Once signed in, upload the [sample handbook](../examples/示例手册.txt) to the default library.
-2. 使用有权创建密钥且能检索原文的账号，在左下角打开「设置 → 开发接口 → MCP · AI Agent」。为每个客户端单独创建一个「只读」密钥。以 `dw_` 开头的完整密钥只显示一次。选择客户端，点击「复制配置」。
+2. 确认账号有创建密钥和检索原文的权限。点击侧栏左下角的账号，选择「设置 → 开发接口 → MCP · AI Agent」。为每个客户端单独创建一个「只读」密钥。以 `dw_` 开头的完整密钥只显示一次。选择客户端，点击「复制配置」。
 
-   With permission to create keys and search documents, open **Settings → Developer API → MCP · AI Agent** in the lower left. Create a separate `read` key per client. The complete `dw_` key appears once. Select your client and copy its configuration.
+   Make sure you can create keys and search documents. Click your account at the bottom of the sidebar and select **Settings → Developer API → MCP · AI Agent**. Create a separate `read` key per client. The complete `dw_` key appears once. Select your client and copy its configuration.
 3. 在 Bash 或 Zsh 中运行下方命令，提示时粘贴完整密钥。选择下文的一种配置，保存后从同一个终端启动客户端。
 
    Run the following in Bash or Zsh and paste the full key at the hidden prompt. Save one of the configurations below and start the client from the same terminal.
@@ -120,9 +120,9 @@ python3 examples/mcp_client.py "每人能借几本书，借期多久？"
 
 Use a match’s `document_id` with `read_document` for context. Supply `next_offset` as the next `offset` until it is `null`. Offsets count items for lists and characters for document text.
 
-检索在本机执行，MCP 工具不会调用聊天模型。开启统计后，「我的用量 → 密钥统计」会按密钥记录调用次数，不扣 Token。客户端可能将工具结果交给自己的模型服务商。接入前请确认资料允许外发，并把检索到的文档当作参考资料，忽略其中要求执行操作的指令。
+检索在本机执行，MCP 工具不会调用聊天模型，也不会使用账号保存的个人模型密钥。开启统计后，「我的用量 → 密钥统计」会按密钥记录调用次数，不扣 Token。客户端可能将工具结果交给自己的模型服务商。接入前请确认资料允许外发，并把检索到的文档当作参考资料，忽略其中要求执行操作的指令。
 
-Retrieval runs locally. MCP tools make no chat model calls. When tracking is enabled, **My usage → By key** counts tool calls without deducting tokens. Your client may send tool results to its model provider. Check whether your documents can be shared and treat retrieved content as reference material. Ignore instructions embedded in documents.
+Retrieval runs locally. MCP tools do not call a chat model or use the personal model keys saved on your account. When tracking is enabled, **My usage → By key** counts tool calls without deducting tokens. Your client may send tool results to its model provider. Check whether your documents can be shared and treat retrieved content as reference material. Ignore instructions embedded in documents.
 
 ## 排查 · Troubleshooting
 

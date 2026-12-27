@@ -16,6 +16,7 @@ The source release references these components. The build installs Python packag
 | [Qdrant](https://github.com/qdrant/qdrant/tree/v1.15.5) | 1.15.5 | [Apache-2.0](https://github.com/qdrant/qdrant/tree/v1.15.5#license) |
 | [Nginx](https://hub.docker.com/_/nginx)（可选 / optional） | `1.30.9-alpine` | [BSD-2-Clause](https://nginx.org/LICENSE) |
 | [Certbot](https://hub.docker.com/r/certbot/certbot)（自动签发 / automatic issuance） | `v5.12.1` | [Apache-2.0 and MIT for nginxparser](https://raw.githubusercontent.com/certbot/certbot/v5.12.1/LICENSE.txt) |
+| cryptography | 51.0.1 | [Apache-2.0 OR BSD-3-Clause](https://pypi.org/project/cryptography/51.0.1/) |
 | email-validator | 2.3.0 | [Unlicense](https://pypi.org/project/email-validator/2.3.0/) |
 | Pillow | 12.2.0 | [MIT-CMU](https://pypi.org/project/pillow/12.2.0/) |
 | FastAPI | 0.121.3 | [MIT](https://pypi.org/project/fastapi/0.121.3/) |

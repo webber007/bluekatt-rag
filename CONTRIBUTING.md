@@ -34,25 +34,27 @@ Follow the [MCP guide](docs/MCP.md) to create a temporary `read` key on the test
 
 ## 设置与权限测试 · Settings and access checks
 
-通过左下角「设置」分别检查中英文和窄屏布局。建议用两个独立浏览器配置分别登录主管理员和测试成员。
+建议用两个独立浏览器配置分别登录主管理员和测试成员。检查侧栏左下角的账号是否左对齐，鼠标悬停时是否显示底色。点击账号，确认菜单向上展开、角色正确且「设置」和「退出登录」均可用。检查中英文和窄屏布局。
 
-1. 在「外观与语言」修改标题、头像和默认语言，核对登录页与侧栏。验证个人语言偏好优先，再用新浏览器配置检查默认语言。已有管理员时不应再次出现向导。另用干净实例完成模型选择，检查只发布所选模型，安装请求中没有模型密钥。
+1. 在「外观与语言」修改标题、头像和默认语言，核对登录页与侧栏。验证个人语言偏好优先，再用新浏览器配置检查默认语言。已有管理员时不应再次出现向导。另用干净实例和虚构模型密钥完成向导。确认只发布所选模型，创建主管理员的请求不含密钥，登录后才通过独立请求保存。
 2. 用虚构邮箱提交注册申请，确认审批前登录被拒绝。在「成员权限」批准申请，只授予检索权限。检查界面和后端均拒绝上传、删除和管理操作。改权后确认旧会话失效。
 3. 邮件自动化测试应模拟 SMTP。检查错误码、过期、重发冷却、重复验证及注册模式切换。「注册与邮件 → 发送测试邮件」会真实发信，手动联调时先征得收件人同意并核对地址。
 4. 确认聊天侧栏不显示知识库名称、文档数量或上传框。在「设置 → 知识库设置」分别测试点击和拖放上传，回到聊天框限定文档范围并检索。在「知识库设置」切换当前库，打开旧历史应为只读。在「模型设置 → 可用模型」添加并移除测试模型，确认发送按钮旁的选项同步变化，网页和 REST 均拒绝已移除的模型。
 5. 分别用个人和全库密钥调用 REST 与 MCP。切库后省略 `library_id`，确认个人密钥跟随当前库、全库密钥仍使用 `default`。检查个人密钥显式跨库访问失败。收回上传权限后再次调用，确认不能新增笔记。
 6. 用模拟响应验证统计和限量的四种组合、多人赠送、并发预留、断流、估算与单次输出上限。检查网页和 REST 共用余额，MCP 只计次数。代理测试使用本地模拟服务，检查切换服务、地址或账号后凭证不会误发。
 7. 修改域名安装流程时先按 [HTTPS 指南](docs/HTTPS.md)用 `--dry-run` 验证输入，测试中请勿签发真实证书。
+8. 用模拟服务验证个人模型密钥。换浏览器登录同一账号后应可使用，页面不回显密钥，换账号、服务或端点后不会串用。确认 REST 和 MCP 不会自动使用网页密钥。检查旧版浏览器密钥需点击「保存并选用」才会迁移，退出登录后保留账号密钥，主动清除或删除账号后移除对应密钥。
 
-From **Settings** in the lower left, check both languages and a narrow screen. Use separate browser profiles for the owner and a test member.
+Use separate browser profiles for the owner and a test member. Check that the account at the bottom of the sidebar is left-aligned and highlights on hover. Click it and verify that the menu opens upward, shows the correct role and offers working **Settings** and **Sign out** actions. Check both languages and a narrow screen.
 
-1. In **Appearance**, change the name, logo and default language. Check the sign-in page and sidebar. Verify that personal language preferences take priority and a fresh browser profile uses the site default. Existing deployments should skip the wizard. On another fresh instance, choose a model and verify that only that model is published and the setup request contains no provider key.
+1. In **Appearance**, change the name, logo and default language. Check the sign-in page and sidebar. Verify that personal language preferences take priority and a fresh browser profile uses the site default. Existing deployments should skip the wizard. On another fresh instance, pick a model and enter a fake provider key. Verify that only the selected model is published. Check that the owner creation request omits the key and that a separate authenticated request saves it after sign-in.
 2. Request access using a fictional email. Confirm that sign-in fails until approval. In **Members & roles**, grant only search. Verify that the UI and server block uploads, deletions and administrative actions. Changing permissions should invalidate earlier sessions.
 3. Mock SMTP in automated tests. Cover incorrect codes, expiry, resend limits, reuse and switching registration methods. **Sign-up & email → Send test email** delivers a real message. Obtain permission and verify the recipient before any live test.
 4. Check that the chat sidebar omits the library name, document count and upload box. Test both file selection and drag and drop in **Settings → Libraries**, then return to chat and search within one document. Change the active library in **Libraries** and check that previous chats are read-only. Add and remove a test model under **Models → Allowed models**. Confirm the choices beside Send update and both the web app and REST reject the removed model.
 5. Test personal and global keys with both REST and MCP. Switch libraries and omit `library_id`. Personal keys should follow the active library. Global keys should still use `default`. Verify that personal keys cannot explicitly cross libraries or add notes after upload permission is removed.
 6. Mock model responses to test all four combinations of tracking and quotas, bulk grants, concurrent reservations, disconnects, estimates and output limits. Verify that web and REST share credit and MCP only counts calls. Use a local proxy mock to check credential isolation across providers, addresses and users.
 7. For installer changes, follow the [HTTPS guide](docs/HTTPS.md) to validate inputs with `--dry-run`. Keep live certificate issuance out of tests.
+8. Test personal model keys with a mock provider. A saved key should work in another browser for the same account without appearing in the UI. Check isolation across accounts, providers and endpoints. Verify that REST and MCP never reuse the saved key automatically. A legacy browser key should migrate only after **Save and use**. Signing out should keep saved keys. Clearing a key or deleting an account should remove the corresponding keys.
 
 验证完成后在同一个终端运行 `docker compose down`。 / Run `docker compose down` in the same terminal when finished.
 
@@ -71,6 +73,6 @@ From **Settings** in the lower left, check both languages and a narrow screen. U
 
 Check that the source archive root and the API image’s `/srv/` directory contain identical copies of `LICENSE`, `NOTICE` and `THIRD_PARTY.md` from the release.
 
-在项目根目录运行 `python3 scripts/package.py`，按清单生成 `dist/blukatt-rag-0.4.2.zip` 和 SHA-256 校验文件。发布前检查归档中的文件、截图和示例均不包含真实个人资料、邮箱、SMTP 和模型代理凭证、部署码或内部地址。不要压缩整个工作目录。
+在项目根目录运行 `python3 scripts/package.py`，按清单生成 `dist/blukatt-rag-0.4.2.zip` 和 SHA-256 校验文件。发布前检查归档中的文件、截图和示例均不包含真实个人资料、邮箱、SMTP 和模型代理凭证、个人模型密钥、加密主密钥、部署码或内部地址。不要压缩整个工作目录。
 
-Run `python3 scripts/package.py` at the project root. The script packages an explicit selection of source paths in `dist/blukatt-rag-0.4.2.zip` and writes a SHA-256 checksum. Inspect the archive, images and examples for personal data, email addresses, SMTP and model proxy credentials, setup codes and private endpoints before publication.
+Run `python3 scripts/package.py` at the project root. The script packages an explicit selection of source paths in `dist/blukatt-rag-0.4.2.zip` and writes a SHA-256 checksum. Inspect the archive, images and examples for personal data, email addresses, SMTP and model proxy credentials, personal model keys, encryption master keys, setup codes and private endpoints before publication.

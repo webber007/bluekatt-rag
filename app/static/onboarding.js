@@ -53,15 +53,14 @@ async function remember(model, key) {
   } catch { /* The configured model is first in the server list as well. */ }
   if (!key) return true;
   try {
-    const {saveBrowserKey} = await import("./key-store.js");
-    await saveBrowserKey(key, {provider, endpoint});
+    const {updatePersonalKey} = await import("./key-store.js");
+    await updatePersonalKey(provider, endpoint, key);
     return true;
   } catch { return false; }
 }
 
 export async function onboard() {
   const local = ["localhost", "127.0.0.1", "[::1]"].includes(location.hostname);
-  const storage = Boolean(window.isSecureContext && globalThis.crypto?.subtle && "indexedDB" in window);
   const info = await sessionRequest("setup/providers").catch(() => null);
   const providers = info?.providers || {};
   const logo = brandImage();
@@ -176,11 +175,11 @@ export async function onboard() {
     $("#setup-address-label").hidden = address.disabled = !custom;
     address.placeholder = p.origin || "https://api.example.com/v1";
     $("#setup-key-label").hidden = p.auth === "none";
-    key.disabled = p.auth === "none" || !storage;
+    key.disabled = p.auth === "none" || !window.isSecureContext;
     $("#setup-key-help").textContent = p.auth === "none" ? t("Ollama 使用本机安装的模型，无需 API Key。") :
-      !storage ? t("此页面无法加密保存密钥。请稍后通过 HTTPS 或本机地址设置。") :
+      !window.isSecureContext ? t("请通过 HTTPS 或本机地址设置密钥。") :
       provider.value === "deepseek" && info.key_configured ? t("服务端已配置默认密钥，网页填写的密钥优先。") :
-      t("密钥只在此浏览器中加密保存，其他成员需自行配置。");
+      t("密钥将加密保存在部署服务器上，仅供当前账号使用。");
   }
   function draw() {
     form.dataset.step = String(step);
@@ -300,7 +299,7 @@ export async function onboard() {
       const saved = await remember(result.setup_model, choice && !key.disabled ? key.value.trim() : "");
       form.reset();
       if (!saved) {
-        window.alert(t("知识库已创建，但浏览器未能保存密钥。请在模型设置中重新填写。"));
+        window.alert(t("知识库已创建，但账号密钥未保存。请在模型设置中重新填写。"));
       }
       enter();
     } catch (err) {

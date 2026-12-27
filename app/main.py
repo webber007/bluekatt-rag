@@ -17,7 +17,7 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, ConfigDict, Field
 from starlette.concurrency import run_in_threadpool
 
-from . import auth, mail, model_proxy, usage, workspace
+from . import auth, mail, model_keys, model_proxy, usage, workspace
 from .reverse_proxy import ReverseProxy
 from .access import AccessKeys, resolve_key
 from .agent_mcp import MCPGateway, run_mcp
@@ -91,6 +91,7 @@ app.include_router(auth.router)
 app.include_router(auth.private)
 app.include_router(workspace.router)
 app.include_router(usage.router)
+app.include_router(model_keys.router)
 app.include_router(model_proxy.router)
 app.include_router(mail.router)
 app.add_route("/mcp", MCPGateway(), include_in_schema=False)
@@ -526,6 +527,18 @@ app.include_router(resources, prefix="/api", include_in_schema=False, dependenci
 
 @app.post("/api/chat", include_in_schema=False, dependencies=[Depends(auth.require_permission("chat"))])
 async def chat(request: Request, body: Chat, authorization: str = Header(default="")):
+    # Only the signed-in web session can use an account's stored model key.
+    # Pass the very same endpoint ID to resolve_chat so a concurrent custom
+    # address change cannot redirect a credential to the new destination.
+    if not authorization:
+        provider = app.state.workspace.providers.get(body.provider)
+        if provider and provider["auth"] != "none" and body.endpoint_id in (None, provider["endpoint_id"]):
+            if body.provider != "custom" or body.endpoint_id is not None:
+                body.endpoint_id = provider["endpoint_id"]
+                personal = await run_in_threadpool(model_keys.load_key, app.state.accounts,
+                                                   auth.require_user(request)["id"], body.provider, body.endpoint_id)
+                if personal:
+                    authorization = "Bearer " + personal
     return await chat_response(request, body, authorization, True)
 
 

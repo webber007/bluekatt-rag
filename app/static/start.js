@@ -1,6 +1,6 @@
 import {t, switchLocale} from "./i18n.js";
 import {user, startSession, sessionRequest, lock, notifySessionChange, storageKey} from "./session.js";
-import {initAccount, report, checkPassword} from "./account.js";
+import {report, checkPassword} from "./account.js";
 import {loadBrand, brandTitle} from "./branding.js";
 
 const $ = selector => document.querySelector(selector);
@@ -197,7 +197,6 @@ async function start() {
   if (!user) return showLogin("login");
   // Don't read chat history, credentials or request any library data on the login screen.
   workspace = await import("./app.js");
-  initAccount();
   $("#footer-meta").append($("#blukatt-credit"));
   document.body.classList.remove("locked");
   $("#gate").remove();

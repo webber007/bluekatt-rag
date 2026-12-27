@@ -30,7 +30,6 @@ export function initSettings({$, dismissSide}) {
     item.hidden = Boolean(allowed && !allowed.split(" ").some(can));
     item.onclick = () => open(item.dataset.page);
   }
-  $("#settings").onclick = () => open();
   dialog.addEventListener("close", leave);
   window.addEventListener("resize", () => {
     if (dialog.open) nav.querySelector('[aria-current="true"]')?.scrollIntoView({block:"nearest", inline:"nearest"});

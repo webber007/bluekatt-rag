@@ -79,13 +79,16 @@ function button(title, action, id = "") {
   return node;
 }
 
+function accountRole(person) {
+  return person.owner ? t("主管理员") : person.role === "admin" ? t("普通管理员") : t("普通用户");
+}
+
 function identity(person) {
   const row = el("div", "", "account-line");
   const avatar = el("span", initial(person.username), "person-icon");
   avatar.setAttribute("aria-hidden", "true");
   const name = el("span", person.username, "person-name");
-  const role = person.owner ? t("主管理员") : person.role === "admin" ? t("普通管理员") : t("普通用户");
-  const status = person.status === "pending" ? t("待审核") : person.status === "rejected" ? t("已拒绝") : role;
+  const status = person.status === "pending" ? t("待审核") : person.status === "rejected" ? t("已拒绝") : accountRole(person);
   name.append(el("span", status + (person.id === user.id ? t(" · 当前账号") : ""), "person-role"));
   if (person.email) name.append(el("span", person.email, "person-email"));
   row.append(avatar, name);
@@ -132,13 +135,15 @@ function field(label, name, complete = "new-password") {
   return wrapper;
 }
 
+async function signOut() {
+  await sessionRequest("auth/logout", null, "POST");
+  notifySessionChange();
+  lock();
+}
+
 function myAccount(body, message, run) {
   const profile = identity(user);
-  profile.append(button(t("退出登录"), () => run(async () => {
-    await sessionRequest("auth/logout", null, "POST");
-    notifySessionChange();
-    lock();
-  }), "logout"));
+  profile.append(button(t("退出登录"), () => run(signOut), "logout"));
   const form = el("form");
   form.id = "account-form";
   form.method = "post";
@@ -291,9 +296,61 @@ function members(body, message, run) {
   run(() => refresh());
 }
 
-export function initAccount() {
+export function initAccount(openSettings) {
   $("#who").textContent = user.username;
   $("#avatar").textContent = initial(user.username);
+  $("#account-role").textContent = accountRole(user);
   makeView($("#accounts"), myAccount);
   if (can("users")) makeView($("#members"), members);
+
+  const trigger = $("#identity"), popup = $("#account-popup"), exit = $("#menu-logout");
+  const items = [$("#settings"), exit];
+  function close(restoreFocus = false) {
+    if (popup.hidden) return;
+    popup.hidden = true;
+    trigger.setAttribute("aria-expanded", "false");
+    if (restoreFocus) trigger.focus();
+  }
+  function open(index = 0) {
+    $("#menu-error").hidden = true;
+    popup.hidden = false;
+    trigger.setAttribute("aria-expanded", "true");
+    items[index].focus({preventScroll:true});
+  }
+  trigger.onclick = () => popup.hidden ? open() : close(true);
+  $("#settings").onclick = () => {
+    close(true);
+    openSettings();
+  };
+  exit.onclick = async () => {
+    if (exit.disabled) return;
+    exit.disabled = true;
+    try { await signOut(); }
+    catch (error) { report($("#menu-error"), error); }
+    finally { exit.disabled = false; }
+  };
+  const outside = event => {
+    if (!popup.hidden && !popup.contains(event.target) && !trigger.contains(event.target)) close();
+  };
+  document.addEventListener("pointerdown", outside);
+  document.addEventListener("focusin", outside);
+  $(".sidebar-bottom").addEventListener("keydown", event => {
+    const {key} = event;
+    if (key === "Escape" && !popup.hidden) {
+      event.preventDefault();
+      event.stopPropagation();
+      close(true);
+    } else if (key === "Tab" && !popup.hidden) {
+      close(true);
+    } else if (key === "ArrowDown" || key === "ArrowUp") {
+      event.preventDefault();
+      const step = key === "ArrowDown" ? 1 : -1;
+      if (popup.hidden) open(step === 1 ? 0 : items.length - 1);
+      else items[(items.indexOf(event.target) + step + items.length) % items.length].focus();
+    } else if (!popup.hidden && (key === "Home" || key === "End")) {
+      event.preventDefault();
+      items[key === "Home" ? 0 : items.length - 1].focus();
+    }
+  });
+  return close;
 }

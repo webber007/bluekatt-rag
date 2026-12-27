@@ -30,11 +30,11 @@ The [setup wizard](docs/setup.en.jpg) opens if you haven't created an administra
 
 1. Under **Appearance**, select **English** or **简体中文** as the site default. Choose the name and logo for the sign-in page and sidebar, or keep the defaults.
 2. At the **Owner** step, create the first administrator with a username and password. The owner has all permissions. There are no default credentials.
-3. Under **Chat model**, select a provider and confirm the model ID, such as DeepSeek’s `deepseek-v4-flash`. **Finish setup** makes this the only model available to web and REST chat. The optional API key is encrypted and stored only in this browser. Other members cannot use it. **Set up later** keeps the original default model list and lets you upload and search documents right away.
+3. Under **Chat model**, select a provider and confirm the model ID, such as DeepSeek’s `deepseek-v4-flash`. **Finish setup** makes this the only model available to web and REST chat. If you enter a personal API key, the wizard creates the owner account and signs you in first. It then sends the key in a separate authenticated request. The server encrypts it and saves it for your account. **Set up later** keeps the original default model list and lets you upload and search documents right away.
 
 ### Try document search and chat
 
-1. **Upload a file.** Open **Settings → Libraries** at the bottom left. Click **Upload TXT or Markdown** to choose the [sample handbook](examples/示例手册.txt), or drag it into the upload box. Close Settings, enter `借阅与续借` in the chat box and select **Search**. The Chinese handbook says readers may borrow four books for 21 days. You can upload `.txt`, `.md` and `.markdown` files up to 5 MB each, encoded as UTF-8, GBK, GB18030 or UTF-16 with a BOM.
+1. **Upload a file.** Click your account at the bottom of the sidebar and select **Settings → Libraries**. Click **Upload TXT or Markdown** to choose the [sample handbook](examples/示例手册.txt), or drag it into the upload box. Close Settings, enter `借阅与续借` in the chat box and select **Search**. The Chinese handbook says readers may borrow four books for 21 days. You can upload `.txt`, `.md` and `.markdown` files up to 5 MB each, encoded as UTF-8, GBK, GB18030 or UTF-16 with a BOM.
 2. **Save a note.** Type `Remember: The reading group meets at 3 pm.` and press Enter. You can also use **Save note** to save up to 4,000 characters as Markdown. Search for `reading group` to check that the note was indexed.
 3. **Ask a question.** Choose a model beside Send. Add a provider key under **Settings → Models → Personal keys** if needed. Ask “How many books can I borrow and for how long?” and press Enter. Select a citation number to check the source. Shift + Enter inserts a line break.
 
@@ -51,7 +51,7 @@ BluKatt-Rag uses retrieval-augmented generation (RAG). It finds relevant passage
 | Embeddings | [BGE-small-zh-v1.5](https://huggingface.co/Xenova/bge-small-zh-v1.5) runs locally on the CPU through ONNX Runtime. It produces 512-dimensional vectors in the background. The model is tuned for Chinese. |
 | Retrieval | Qdrant combines keyword matches and semantic similarity with reciprocal rank fusion. Ordinary searches return up to six ranked passages. Document summaries sample passages across the text. |
 | Answers | The selected model receives your question, recent conversation and retrieved passages with filenames. The web app streams the answer and lets you inspect the numbered sources. |
-| Storage | SQLite stores accounts, permissions, developer key digests and usage. Docker volumes hold the Qdrant index and model cache. |
+| Storage | SQLite stores accounts, permissions, encrypted personal model keys, developer key digests and usage. Docker volumes hold the Qdrant index and model cache. |
 
 **Privacy** depends on your model choice. Local search and note creation never call a chat provider. For chat, a remote provider receives the question, up to six recent turns and the selected source material. Use a local model such as Ollama if these must stay on your machine.
 
@@ -86,18 +86,18 @@ Create the owner locally or enter the private `BLUKATT_SETUP_TOKEN` from the ser
 
 ## Give an AI agent access to your library
 
-Codex, Claude Code and other MCP clients on the same computer can search and read documents without a chat model configured in BluKatt-Rag. With permission to create keys, open **Settings → Developer API → MCP · AI Agent** in the lower left and create a separate `read` key for each client. Set `BLUKATT_API_KEY` in the client's environment. Copy the configuration and restart the client. The default Streamable HTTP endpoint is `http://127.0.0.1:8000/mcp`.
+Codex, Claude Code and other MCP clients on the same computer can search and read documents without a chat model configured in BluKatt-Rag. If you can create keys, click your account at the bottom of the sidebar and select **Settings → Developer API → MCP · AI Agent**. Create a separate `read` key for each client. Set `BLUKATT_API_KEY` in the client's environment. Copy the configuration and restart the client. The default Streamable HTTP endpoint is `http://127.0.0.1:8000/mcp`.
 
 Try asking “Use BluKatt to find when the reading group meets. Quote the note and give its filename.” Personal keys require search permission. Adding notes also needs a `write` key and upload access. Your agent may send results to its model provider. See the [MCP setup guide](docs/MCP.md) for configuration, stdio support and examples.
 
 ## Settings and members
 
-Open **Settings** at the bottom left of the sidebar. Choose a page on the left and edit it on the right. The menu follows your account permissions.
+Click your avatar or username at the bottom of the sidebar. The menu opens above your account and shows your role. Select **Settings** or **Sign out**. In Settings, the left pane lists the pages you can access. Select a page to edit its options on the right.
 
 | Page | What you can do |
 | --- | --- |
 | Appearance | Authorized admins can change the site name, logo and default language. **Show footer attribution** is on by default. Turn it off and save to hide “Powered by BluKatt” and the GitHub icon sitewide. A personal language choice here or at sign-in takes priority in this browser. Use up to 48 characters or leave the title blank to reset it. JPG, PNG and WebP images up to 2 MB are cropped to a square. |
-| My account | Change your password or sign out. Sessions last seven days. Changing your password ends your other sessions. |
+| My account | View your role and change your password. Sessions last seven days. Changing your password ends your other sessions. |
 | My usage | View your balance, daily activity, per-key totals and call log. |
 | Models | Save personal keys. Authorized admins can also manage the allowed models. |
 | Model proxy | Configure an outbound proxy for each chat provider. |
@@ -120,7 +120,7 @@ Usernames accept 2–32 Unicode letters, digits, dots, underscores or hyphens an
 
 **Add member** creates an active account without email verification. Grant chat with citations, source search and downloads, uploads and notes, editing, deletion and personal developer keys (`personal_api`) independently. Administrators can also manage libraries, allowed models and proxies, branding, members and email, global keys (`api`), or usage and quotas (`usage`) when granted those permissions. **Chat itself can return source passages.** Only grant it to people allowed to see that material.
 
-The owner retains all permissions. Reviewers can only grant their own permissions. They cannot change the owner, themselves or members with permissions beyond theirs. Permission changes and account removal invalidate the affected user's sessions. Use separate browser profiles on shared devices to protect local conversations and model keys.
+The owner retains all permissions. Reviewers can only grant their own permissions. They cannot change the owner, themselves or members with permissions beyond theirs. Permission changes and account removal invalidate the affected user's sessions. On shared devices, use separate browser profiles and sign out when finished to protect your local chats and account access.
 
 ### Usage and quotas
 
@@ -143,21 +143,28 @@ In **Settings → Libraries**, inspect, download and edit documents as permissio
 | `data/config/workspace.json` | Site title, image, footer visibility, default language, active library, custom endpoint and allowed models |
 | `data/config/mail.json` | Sign-up method and SMTP credentials |
 | `data/config/model-proxy.json` | Outbound proxy settings and credentials by provider |
-| `data/config/auth.sqlite3` | Accounts, emails, permissions, password and verification code hashes, sessions, balances and usage |
+| `data/config/auth.sqlite3` | Accounts, emails, permissions, password and verification code hashes, sessions, balances, usage and encrypted personal model keys |
+| `data/config/model-keys.key` | Master key for personal model keys |
 | `data/config/access.sqlite3` | Developer key digests, owners and scopes |
 | `data/backups/` | Legacy migration data, when present |
 | Docker volumes | Qdrant index and embedding model cache |
-| Browser profile | Last 30 conversations, model preferences and encrypted API keys |
+| Browser profile | Last 30 conversations, citation snapshots, model preferences and any unmigrated legacy keys |
+
+The server encrypts personal model keys with AES-256-GCM. Restore `data/config/auth.sqlite3` and `data/config/model-keys.key` as a pair. A host administrator with access to both files can decrypt the keys. Restrict file access and encrypt full backups.
 
 SMTP and model proxy passwords are stored in plaintext in their respective configuration files with mode `0600`. Protect these files and backups. For HTTPS deployments, keep the private keys and credentials in `.deploy/` secure too. Keep all of them out of Git. Site images and titles are visible before sign-in.
 
 After external file edits, select **Settings → Libraries → Rebuild index**. The API also checks files on startup. Each library contains a single level of files. Hidden files, nested folders and symbolic links are skipped. Use the UI for moves and renames to preserve IDs.
 
-To back up, stop writes with `docker compose stop api`, copy the entire `data/` directory to a private location, back up your optional `.env` separately and run `docker compose start api`. Restore into a clean deployment before starting it. Review administrators and developer keys after restoring because both revert to their state at backup time. Browser conversations and model keys remain on the client.
+To back up, stop writes with `docker compose stop api`, copy the entire `data/` directory to a private location, back up your optional `.env` separately and run `docker compose start api`. Restore into a clean deployment before starting it. Review administrators, personal model keys and developer keys after restoring. Accounts, keys and permissions revert to their state at backup time. The backup excludes local chats and unmigrated browser keys.
 
 On the first upgrade without source directories, the app attempts to recover normalized text from the original `txt_bge_v1` collection. Review recovered content because the original bytes were never saved. The previous collection is retained. The current index continues to use `dawang_v1` for compatibility.
 
 ## Model services and privacy
+
+**Personal model keys.** In **Settings → Models → Personal keys**, enter a provider key and select **Save and use**. The server stores keys separately by account, provider and endpoint. Sign in to the same account on the same deployment from another browser to use the key. The app never displays the full saved key. Signing out keeps it. **Clear key** removes the key for the selected provider and endpoint on your account. Deleting the account removes all of its personal model keys.
+
+**Migrate a browser key.** A legacy key still works in the original browser at the original site address. To use it across browsers, sign in there, open **Personal keys**, select the provider and click **Save and use** again to confirm migration.
 
 In **Settings → Models → Allowed models**, choose DeepSeek, OpenAI, Qwen (Beijing), SiliconFlow, Ollama or a custom service. Enter a model ID supported by that provider and click **Add model**. The allowed provider and model pairs apply to both web chat and REST chat. Adding a model does not install it or share your personal key.
 
@@ -167,13 +174,13 @@ For Ollama, start the service on the host and install a model. The default base 
 
 In **Settings → Model proxy**, choose a provider and enter an HTTP, HTTPS or SOCKS5 URL reachable from Docker. SOCKS5 requires a port. Enter any username and password separately, enable the proxy and save. Re-enter the password when changing the URL or username. Disabling keeps the configuration. Clearing removes it. Only chat requests for this provider use the proxy. Search, SMTP and Nginx are unaffected. Use a trusted proxy because plaintext HTTP requests can expose credentials and document excerpts.
 
-To customize deployment defaults, copy [.env.example](.env.example) to `.env` if needed. Set `CUSTOM_BASE_URL` and `CUSTOM_MODEL` for a custom service, or `OLLAMA_BASE_URL` and `OLLAMA_MODEL` for a local server. The optional `DEEPSEEK_API_KEY` server default applies only to DeepSeek. Apply changes with `docker compose up -d --wait`. A saved custom URL and model list take precedence over these defaults.
+To customize deployment defaults, copy [.env.example](.env.example) to `.env` if needed. Set `CUSTOM_BASE_URL` and `CUSTOM_MODEL` for a custom service, or `OLLAMA_BASE_URL` and `OLLAMA_MODEL` for a local server. The optional `DEEPSEEK_API_KEY` is a shared fallback for DeepSeek. Web chat uses your personal model key first. REST chat gives priority to the model key in the request. Apply changes with `docker compose up -d --wait`. A saved custom URL and model list take precedence over these defaults.
 
 Source files, backups and indexed passages contain plaintext. Restrict access to the host and data volumes.
 
 ## REST API
 
-Open **Settings → Developer API** in the lower left. Create a separate key for each client, copy it once and keep it in a private environment variable. Send `Authorization: Bearer <BluKatt-Rag key>` to `http://127.0.0.1:8000/api/v1`. The `read` scope includes retrieval and source downloads, `chat` adds model calls and `write` adds modifications and deletions. REST and MCP use the same access rules.
+Click your account at the bottom of the sidebar and select **Settings → Developer API**. Create a separate key for each client, copy it once and keep it in a private environment variable. Send `Authorization: Bearer <BluKatt-Rag key>` to `http://127.0.0.1:8000/api/v1`. The `read` scope includes retrieval and source downloads, `chat` adds model calls and `write` adds modifications and deletions. REST and MCP use the same access rules.
 
 - **Personal keys** use the current site library when `library_id` is omitted. An explicit ID must match that library. Both the key scope and current account permissions must allow the operation. Personal keys cannot manage libraries or rebuild the index.
 - **Global keys** issued by admins with `api` permission cover all libraries within the key scope. Omitting `library_id` selects `default`. Legacy keys without an owner become global keys belonging to the site owner.
@@ -189,7 +196,7 @@ unset BLUKATT_API_KEY
 
 The Python example checks `BLUKATT_API_KEY`, `DAMIAO_API_KEY`, then `DAWANG_API_KEY` and uses the first variable that is set.
 
-The chat endpoint returns JSON by default and streams NDJSON when `stream` is true. Set `"language":"en"` to request an English reply. The default is `zh`. Supply the provider credential separately in `X-Model-Key` if required. See the [API examples](docs/API.md) for more requests.
+The chat endpoint returns JSON by default and streams NDJSON when `stream` is true. Set `"language":"en"` to request an English reply. The default is `zh`. Saved personal model keys are for signed-in web chat only. REST and MCP do not automatically use them. Supply a provider key separately in `X-Model-Key` for REST chat if required. See the [API examples](docs/API.md) for more requests.
 
 ## About the author and contributing
 
