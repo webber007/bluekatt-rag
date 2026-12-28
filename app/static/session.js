@@ -52,12 +52,39 @@ export function lock() {
 const channel = typeof BroadcastChannel === "function" ? new BroadcastChannel("damiao.auth") : null;
 export function notifySessionChange() { channel?.postMessage("changed"); }
 
-export function startSession(account, initialized) {
+let themeRevision = 0;
+function applyTheme(theme) {
+  document.documentElement.dataset.theme = theme === "dark" ? "dark" : "light";
+  document.querySelector("#personal-theme").value = document.documentElement.dataset.theme;
+}
+
+export function startSession(account, initialized, theme) {
+  applyTheme(theme);
+  const select = document.querySelector("#personal-theme");
+  const error = document.querySelector("#theme-error");
+  select.onchange = async () => {
+    themeRevision++;
+    select.disabled = true;
+    error.hidden = true;
+    try {
+      const saved = await sessionRequest("auth/theme", {theme:select.value}, "PUT");
+      applyTheme(saved.theme);
+      notifySessionChange();
+    } catch {
+      select.value = document.documentElement.dataset.theme;
+      error.hidden = false;
+    } finally {
+      themeRevision++;
+      select.disabled = false;
+    }
+  };
   user = account;
   async function check() {
+    const revision = themeRevision;
     try {
       const result = await sessionRequest("auth/session");
-      if (result.user?.id !== user?.id || (!user && result.initialized !== initialized)) lock();
+      if (result.user?.id !== user?.id || (!user && result.initialized !== initialized)) return lock();
+      if (!select.disabled && revision === themeRevision) applyTheme(result.theme);
     } catch { /* Offline health is handled by the workspace. */ }
   }
   if (channel) channel.onmessage = check;

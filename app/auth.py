@@ -257,6 +257,9 @@ class Accounts:
                 db.execute("ALTER TABLE admins ADD COLUMN permissions TEXT NOT NULL DEFAULT ''")
                 db.execute("UPDATE admins SET role = 'admin', status = 'active', permissions = ?",
                            (" ".join(PERMISSIONS),))
+            if "theme" not in columns:
+                db.execute("ALTER TABLE admins ADD COLUMN theme TEXT NOT NULL DEFAULT 'light' "
+                           "CHECK (theme IN ('light', 'dark'))")
             if "email" not in columns:
                 db.execute("ALTER TABLE admins ADD COLUMN email TEXT NOT NULL COLLATE NOCASE DEFAULT ''")
                 db.execute("CREATE UNIQUE INDEX one_email ON admins(email) WHERE email <> ''")
@@ -362,8 +365,25 @@ def session(request: Request):
     accounts = request.app.state.accounts
     with accounts.connection() as db:
         ready = db.execute("SELECT 1 FROM admins LIMIT 1").fetchone() is not None
-        return {"initialized": ready, "user": accounts.current(db, request, optional=True),
-                "registration_mode": registration_mode(request)}
+        user = accounts.current(db, request, optional=True)
+        result = {"initialized": ready, "user": user, "registration_mode": registration_mode(request)}
+        if user:
+            result["theme"] = db.execute("SELECT theme FROM admins WHERE id = ?", (user["id"],)).fetchone()["theme"]
+        return result
+
+
+class ThemePreference(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    theme: Literal["light", "dark"]
+
+
+@private.put("/auth/theme")
+def change_theme(body: ThemePreference, request: Request):
+    accounts = request.app.state.accounts
+    with accounts.connection(write=True) as db:
+        user = accounts.current(db, request)
+        db.execute("UPDATE admins SET theme = ? WHERE id = ?", (body.theme, user["id"]))
+    return body
 
 
 @router.post("/auth/setup")

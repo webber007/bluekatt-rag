@@ -130,6 +130,14 @@
       </div>
       <div id="settings-body">
         <section class="settings-page" id="general" hidden>
+          <div class="theme-row">
+            <label for="personal-theme"><strong>个人主题</strong><small>使用此账号登录时自动应用。</small></label>
+            <select id="personal-theme" class="field">
+              <option value="light">白天模式</option>
+              <option value="dark">黑夜模式</option>
+            </select>
+          </div>
+          <small id="theme-error" role="alert" hidden>主题保存失败，请重试。</small>
           <form id="brand-form" hidden>
             <div class="brand-profile">
               <img alt="" id="brand-preview" width="72" height="72" src="/static/mark.svg">

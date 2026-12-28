@@ -17,15 +17,15 @@
 }
 .model-tabs button[aria-pressed="true"] { color:var(--blue); border-color:currentColor }
 #config select, #model-input, #custom-base-url {
-  display:block; width:100%; min-width:0; height:41px; color:var(--ink); background:white;
-  border:1px solid #d3dbea; border-radius:9px; margin:6px 0 0; padding:0 10px;
+  display:block; width:100%; min-width:0; height:41px; color:var(--ink); background:var(--surface,#fff);
+  border:1px solid var(--line-dark,#d3dbea); border-radius:9px; margin:6px 0 0; padding:0 10px;
   font:inherit; font-weight:400; text-overflow:ellipsis;
 }
 #config select { cursor:pointer }
 #config select:focus, #model-input:focus, #custom-base-url:focus { border-color:var(--blue) }
 #config #model-endpoint { font-size:12px; margin:6px 0 16px; overflow-wrap:anywhere }
-#config #key-error, #config #allow-status { color:#27715e }
-#config #key-error.error, #config #allow-status.error { color:#b73b45 }
+#config #key-error, #config #allow-status { color:var(--success-dark,#27715e) }
+#config #key-error.error, #config #allow-status.error { color:var(--danger-dark,#b73b45) }
 #config .actions { margin-top:15px; flex-wrap:wrap }
 #config .actions .primary:disabled { cursor:default; opacity:.55 }
 #allow-form { display:flex; flex-wrap:wrap; align-items:end; gap:12px; margin-bottom:16px }
@@ -39,7 +39,7 @@
 #allowed-models li { display:flex; align-items:center; justify-content:space-between; gap:16px;
   padding:10px 0; border-top:1px solid var(--rule); font-size:14px; overflow-wrap:anywhere }
 #allowed-models small { display:block; color:var(--mid); font-size:12px }
-#allowed-models button { color:#b73b45; font-size:13px; padding:6px 0 6px 8px }
+#allowed-models button { color:var(--danger-dark,#b73b45); font-size:13px; padding:6px 0 6px 8px }
 #allowed-models button:disabled { color:var(--quiet) }
 @media (max-width:1060px) { #model-picker { max-width:145px } }
 @media (max-width:640px) {

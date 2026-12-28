@@ -1,34 +1,34 @@
 /* The workspace stays off screen until the session has been checked. */
 .locked > :not(#gate), body:not(.locked) > #gate { display:none !important }
 #gate {
-  display:flex; flex-direction:column; width:100%; background:#f3f7ff;
-  overflow:auto; color:#203354; --rule:#dbe5f5;
+  display:flex; flex-direction:column; width:100%; background:var(--panel-dark,#f3f7ff);
+  overflow:auto; color:var(--mid-dark,#203354); --rule:#dbe5f5;
 }
 .gate-bar { display:flex; align-items:center; justify-content:space-between; padding:4px 3.2vw }
 .gate-bar .brand { font-size:21px; letter-spacing:0 }
 .gate-center { display:flex; flex-direction:column; flex:auto; padding:102px 20px clamp(40px,12vh,140px) }
 .gate-panel {
   width:min(100%,414px); margin:auto; padding:48px 40px 38px;
-  position:relative; background:white; border:1px solid #dee8f9; border-radius:23px;
+  position:relative; background:var(--surface,#fff); border:1px solid var(--line-dark,#dee8f9); border-radius:23px;
   box-shadow:0 16px 50px #24498a0d,0 4px 14px #4b679108;
 }
 .mascot { position:absolute; left:50%; transform:translateX(-50%); bottom:calc(100% - 14px); pointer-events:none }
 #gate-title { font-size:25px; line-height:1.3; text-align:center; font-weight:650 }
-#gate-caption { font-size:14px; margin-top:9px; color:#65748e; text-align:center; text-wrap:pretty }
+#gate-caption { font-size:14px; margin-top:9px; color:var(--mid-dark,#65748e); text-align:center; text-wrap:pretty }
 #login-form { margin-top:24px }
 #login-form label, #account-form label { display:block; font-size:14px; font-weight:550; margin-bottom:16px }
 #login-form .field, #account-form .field { font-size:16px; height:44px; padding-inline:13px }
-#login-form .field::placeholder, #account-form .field::placeholder { font-size:14px; color:#8995ab }
+#login-form .field::placeholder, #account-form .field::placeholder { font-size:14px; color:var(--quiet-dark,#8995ab) }
 #login-submit, #retry { width:100%; height:46px; margin-top:10px; font-size:15px; font-weight:550 }
 #retry { margin-top:22px }
-.language { font-size:13px; color:#53617c; gap:6px; padding:7px 9px; border-radius:9px }
+.language { font-size:13px; color:var(--mid-dark,#53617c); gap:6px; padding:7px 9px; border-radius:9px }
 .language:hover { background:var(--pale); color:var(--blue) }
 .gate-bar .brand { min-width:0 }
 .gate-bar .brand img { flex:none }
 #gate-title { overflow-wrap:anywhere }
 .login-links, .verify-row { display:flex; align-items:center; justify-content:center; gap:12px }
 .login-links { margin-top:16px; flex-wrap:wrap; gap:4px 18px }
-.login-links button, #resend-code { color:#275bd4; font-size:14px; padding:4px 1px }
+.login-links button, #resend-code { color:var(--blue-dark,#275bd4); font-size:14px; padding:4px 1px }
 .login-links button:hover, #resend-code:enabled:hover { text-decoration:underline }
 .verify-row { align-items:end; margin-bottom:16px }
 #login-form .verify-row label { flex:1; margin:0; min-width:0 }
@@ -38,12 +38,12 @@
 #who { min-width:0; overflow:hidden; white-space:nowrap; text-overflow:ellipsis }
 #avatar, .person-icon {
   display:grid; place-items:center; width:32px; height:32px; flex:none;
-  font-size:15px; color:#295bd3; font-weight:600; background:#e3edff; border-radius:50%;
+  font-size:15px; color:var(--blue-dark,#295bd3); font-weight:600; background:var(--hover-dark,#e3edff); border-radius:50%;
 }
 #accounts h3, #members h3 { font-size:15px; margin:0; font-weight:600; color:var(--ink) }
 .account-line { display:flex; align-items:center; gap:12px; min-width:0 }
 .account-line button {
-  color:#275bd4; font-size:14px; line-height:1.4; padding:8px 0;
+  color:var(--blue-dark,#275bd4); font-size:14px; line-height:1.4; padding:8px 0;
   border-radius:6px; max-width:100%; flex-shrink:1;
 }
 .account-line button:hover { text-decoration:underline }
@@ -54,15 +54,15 @@
 #account-form { border-top:1px solid var(--rule); margin-top:18px; padding-top:18px }
 #account-form h3 { margin-bottom:16px }
 #account-form .field, #member-form .field { height:40px; font-size:14px; padding:8px 11px; margin-top:5px }
-#member-form .field::placeholder { color:#8995ab }
+#member-form .field::placeholder { color:var(--quiet-dark,#8995ab) }
 #members .member-toolbar h3 { margin-right:auto }
-#add-member { padding:8px 12px; color:#fff; background:var(--blue); border-radius:9px }
+#add-member { padding:8px 12px; color:#fff; background:var(--action,var(--blue)); border-radius:9px }
 #add-member:hover { background:#275be7; text-decoration:none }
 #refresh-members { color:var(--mid) }
 #admin-list { margin:12px 0 0; padding:0; list-style:none }
 #admin-list li { padding:12px 0; border-top:1px solid var(--rule) }
-#admin-list [data-status="pending"] .person-role { color:#97600a }
-#admin-list [data-status="rejected"] .person-role { color:#b73543 }
+#admin-list [data-status="pending"] .person-role { color:var(--warning-dark,#97600a) }
+#admin-list [data-status="rejected"] .person-role { color:var(--danger-dark,#b73543) }
 #member-form { margin:0 }
 .member-fields, .member-rights {
   display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));
@@ -81,11 +81,11 @@
 .member-rights input { accent-color:var(--blue); flex:none; margin:2px 0 0; width:16px; height:16px; cursor:inherit }
 #accounts .actions, #members .actions { margin-top:17px; flex-wrap:wrap }
 #members .member-hint { font-size:13px; margin-bottom:0 }
-#admin-list .member-danger, #logout, #member-reject { color:#b73543 }
+#admin-list .member-danger, #logout, #member-reject { color:var(--danger-dark,#b73543) }
 #member-reject { margin-right:auto }
 #confirm-remove { color:white; background:#b73543; border-color:transparent }
-.account-status { margin:12px 0 2px; font-size:14px; color:#18765a; overflow-wrap:anywhere }
-.account-status.error { color:#b73543 }
+.account-status { margin:12px 0 2px; font-size:14px; color:var(--success-dark,#18765a); overflow-wrap:anywhere }
+.account-status.error { color:var(--danger-dark,#b73543) }
 
 :lang(en) .brand { font-size:20px; letter-spacing:-.04em; white-space:nowrap }
 :lang(en) h1 { letter-spacing:-.03em }

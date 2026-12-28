@@ -6,8 +6,8 @@
 .usage-tabs button:last-child { margin-left:auto; font-size:13px; font-weight:450 }
 .usage-tabs button:hover, .usage-pager button:enabled:hover { color:var(--blue) }
 .usage-view p, .usage-notice { font-size:13px; margin:10px 0; line-height:1.6 }
-.usage-notice { color:#19745d }
-.usage-notice.error, .usage-label small.error { color:#b73543 }
+.usage-notice { color:var(--success-dark,#19745d) }
+.usage-notice.error, .usage-label small.error { color:var(--danger-dark,#b73543) }
 .usage-view .field { margin:0; padding:7px 9px; height:37px; font-size:14px }
 .usage-line { display:flex; align-items:center; gap:12px; min-width:0 }
 .usage-line > * { overflow-wrap:anywhere }
@@ -20,7 +20,7 @@
 }
 .usage-stats dt { color:var(--mid); font-size:13px }
 .usage-stats dd { font-size:23px; line-height:1.4; font-weight:620; letter-spacing:-.02em; margin:4px 0 0; overflow-wrap:anywhere }
-.usage-stats div:first-child dd { color:#245ad2 }
+.usage-stats div:first-child dd { color:var(--blue-dark,#245ad2) }
 .usage-chart { margin:16px 0 0 }
 .usage-chart h3 { margin:0; font-size:15px; font-weight:600 }
 .usage-chart #usage-days { width:auto; font-size:13px; margin-left:auto; cursor:pointer; height:34px }
@@ -34,23 +34,23 @@
 .usage-bars {
   display:flex; align-items:stretch; position:relative; height:149px; margin:15px 12px 34px 0;
   background:linear-gradient(var(--rule) 1px,transparent 1px) 0 0 / 100% 50%;
-  border-bottom:1px solid #d7e0f0;
+  border-bottom:1px solid var(--line-dark,#d7e0f0);
 }
 .usage-axis {
   display:flex; flex-direction:column; justify-content:space-between; align-items:end;
-  margin:-8px 0 -9px; padding-right:10px; background:white; font-size:11px; color:#6c7b94;
+  margin:-8px 0 -9px; padding-right:10px; background:var(--surface,#fff); font-size:11px; color:var(--quiet-dark,#6c7b94);
 }
-.usage-empty { position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); padding:4px 12px; background:#fff; color:var(--mid); font-size:13px; pointer-events:none; white-space:nowrap }
+.usage-empty { position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); padding:4px 12px; background:var(--surface,#fff); color:var(--mid); font-size:13px; pointer-events:none; white-space:nowrap }
 .usage-bars button {
   flex:1; min-width:0; padding:0; position:relative; align-items:flex-end; border-radius:4px 4px 0 0;
 }
 .usage-bars button[aria-pressed="true"] { background:#406cea0c }
 .usage-bars button small {
   position:absolute; top:100%; left:50%; transform:translateX(-50%);
-  color:#65718a; margin-top:6px; font-size:11px; font-weight:400; white-space:nowrap;
+  color:var(--mid-dark,#65718a); margin-top:6px; font-size:11px; font-weight:400; white-space:nowrap;
 }
 .usage-bars button:last-child small { left:auto; right:max(0px,50% - 1.3em); transform:none }
-.usage-bars button[aria-pressed="true"] small { color:#245ad2; font-weight:600 }
+.usage-bars button[aria-pressed="true"] small { color:var(--blue-dark,#245ad2); font-weight:600 }
 .usage-stack { display:block; position:relative; width:min(65%,34px); border-radius:4px 4px 0 0; background:#4275ed; overflow:hidden }
 .usage-stack span { display:block; background:#99baff }
 .usage-bars [aria-pressed=true] .usage-stack { filter:saturate(1.28) brightness(.88) }
@@ -84,7 +84,7 @@
 .usage-users .usage-line:first-child :nth-child(2) { text-align:left }
 .usage-users .usage-switch { justify-self:center }
 .usage-mobile-balance { font-size:0; min-width:0 }
-.usage-user-form .actions { position:sticky; bottom:-1px; background:white; padding-top:8px }
+.usage-user-form .actions { position:sticky; bottom:-1px; background:var(--surface,#fff); padding-top:8px }
 @container (max-width:480px) {
   .usage-tabs { gap:12px }
   .usage-tabs button { font-size:13px }

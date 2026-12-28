@@ -1,7 +1,7 @@
 #mail label { display:block; min-width:0 }
 #mail input, #mail select {
   display:block; width:100%; min-width:0; height:39px; margin:5px 0 0;
-  color:var(--ink); background:white; border:1px solid #d3dbea; border-radius:9px;
+  color:var(--ink); background:var(--surface,#fff); border:1px solid var(--line-dark,#d3dbea); border-radius:9px;
   padding:0 10px; font:inherit; font-weight:400; text-overflow:ellipsis;
 }
 #mail input:focus, #mail select:focus { border-color:var(--blue) }
@@ -18,5 +18,5 @@
 #mail .actions #mail-status { flex:1 1 135px; margin:0 }
 #mail-delivery { border-top:1px solid var(--rule); padding-top:12px }
 #mail-test { padding:0 14px; height:39px; border-radius:9px; color:var(--blue); background:var(--pale); font-size:14px }
-#mail-status { color:#27715e }
-#mail-status.error { color:#b73b45 }
+#mail-status { color:var(--success-dark,#27715e) }
+#mail-status.error { color:var(--danger-dark,#b73b45) }

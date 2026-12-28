@@ -57,6 +57,22 @@ class AdminTests(unittest.TestCase):
         self.assertEqual((user["role"], user["status"], user["permissions"]), ("admin", "active", list(PERMISSIONS)))
         return user
 
+    def test_personal_theme_across_browsers(self):
+        self.setup_owner()
+        self.client.post("/api/admins", json=dict(self.member, role="user", permissions=[])).raise_for_status()
+        member = self.browser()
+        path = "/api/auth/theme"
+        self.assertEqual(member.put(path, json={"theme": "dark"}).status_code, 401)
+        member.post("/api/auth/login", json=self.member).raise_for_status()
+        member.put(path, json={"theme": "dark"}).raise_for_status()
+        self.assertEqual(member.put(path, json={"theme": "auto"}).status_code, 422)
+        other = self.browser()
+        other.post("/api/auth/login", json=self.member).raise_for_status()
+        self.assertEqual(other.get("/api/auth/session").json()["theme"], "dark")
+        self.assertEqual(self.client.get("/api/auth/session").json()["theme"], "light")
+        other.put(path, json={"theme": "light"}).raise_for_status()
+        self.assertEqual(member.get("/api/auth/session").json()["theme"], "light")
+
     def test_private_routes_and_independent_api_keys(self):
         ui = {"X-BlueKatt-UI": "1"}
         monitor = self.browser()
@@ -120,7 +136,7 @@ class AdminTests(unittest.TestCase):
             self.assertEqual(stat.S_IMODE(self.accounts.path.stat().st_mode), 0o600)
         with patch.object(app.state, "accounts", Accounts(self.data)):
             self.assertEqual(self.client.get("/api/auth/session").json(),
-                             {"initialized": True, "user": owner, "registration_mode": "approval"})
+                             {"initialized": True, "user": owner, "theme": "light", "registration_mode": "approval"})
         replay = self.browser()
         replay.cookies.update(self.client.cookies)
         self.assertEqual(self.client.post("/api/auth/logout").status_code, 204)

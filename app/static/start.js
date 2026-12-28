@@ -192,7 +192,7 @@ async function start() {
     const {onboard} = await import("./onboarding.js");
     return onboard();
   }
-  startSession(info.user, info.initialized);
+  startSession(info.user, info.initialized, info.theme);
   registrationMode = info.registration_mode;
   if (!user) return showLogin("login");
   // Don't read chat history, credentials or request any library data on the login screen.
