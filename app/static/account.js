@@ -1,4 +1,4 @@
-import {t} from "./i18n.js";
+import {t, displayName} from "./i18n.js";
 import {user, can, sessionRequest, notifySessionChange, lock} from "./session.js";
 
 const labels = {
@@ -46,12 +46,16 @@ export function checkPassword(fields) {
 
 const $ = selector => document.querySelector(selector);
 const initial = name => [...name][0].toUpperCase();
-const basicRights = {
-  chat:"模型问答和引用",
+const documentRights = {
   search:"检索、查看和下载原文",
   upload:"上传文档和添加笔记",
   edit:"编辑文档和笔记",
-  delete:"删除文档和笔记",
+  delete:"删除文档和笔记"
+};
+const basicRights = {
+  create_library:"创建知识库",
+  chat:"模型问答和引用",
+  ...documentRights,
   personal_api:"创建个人 API 和 MCP 密钥"
 };
 const adminRights = {
@@ -182,7 +186,7 @@ function permissions(title, entries, selected) {
 }
 
 function members(body, message, run) {
-  let people = [];
+  let people = [], libraries = [];
 
   function list(notice = "") {
     message(notice);
@@ -216,7 +220,7 @@ function members(body, message, run) {
   }
 
   async function refresh(notice = "") {
-    people = await sessionRequest("admins");
+    [people, libraries] = await Promise.all([sessionRequest("admins"), sessionRequest("libraries")]);
     list(notice);
   }
 
@@ -261,8 +265,31 @@ function members(body, message, run) {
     }
     actions.append(button(t("取消"), () => list(), "member-cancel"),
       button(review ? t("审核通过") : t("保存"), null, "member-save"));
-    form.append(details, basic, admin, note, actions);
+    const custom = el("input");
+    custom.type = "checkbox";
+    custom.setAttribute("role", "switch");
+    custom.checked = !!person?.library_grants;
+    const toggle = el("label", "", "library-grant-toggle");
+    toggle.append(custom, t("逐库分配权限"));
+    const matrix = el("div");
+    for (const lib of libraries) {
+      const rights = person?.library_grants?.[lib.id] ?? (!person?.library_grants && lib.active ? selected : []);
+      const group = permissions(displayName(lib.name), documentRights, rights);
+      for (const box of group.querySelectorAll("input")) box.name = "lib-" + lib.id;
+      matrix.append(group);
+    }
+    basic.append(toggle);
+    form.append(details, basic, matrix, admin, note, actions);
     form.onchange = () => {
+      toggle.hidden = role.value !== "user";
+      const scoped = !toggle.hidden && custom.checked;
+      matrix.hidden = !scoped;
+      for (const box of basic.querySelectorAll('input[name="permissions"]')) {
+        if (Object.hasOwn(documentRights, box.value)) {
+          box.closest("label").hidden = scoped;
+          box.disabled = scoped || !can(box.value);
+        }
+      }
       admin.hidden = admin.disabled = role.value !== "admin";
       const grants = new FormData(form).getAll("permissions");
       if (grants.includes("api")) note.textContent = t("接口密钥可读写所有知识库，包含删除资料的权限。");
@@ -278,7 +305,10 @@ function members(body, message, run) {
       run(async () => {
         const fields = form.elements;
         const grants = new FormData(form).getAll("permissions");
-        const data = {role:role.value, permissions:grants};
+        const library_grants = role.value === "user" && custom.checked
+          ? Object.fromEntries(libraries.map(lib => [lib.id, new FormData(form).getAll("lib-" + lib.id)]).filter(([, rights]) => rights.length))
+          : null;
+        const data = {role:role.value, permissions:grants, library_grants};
         if (person) {
           await sessionRequest("admins/" + person.id, {...data, status:"active"}, "PATCH");
         } else {

@@ -95,7 +95,7 @@ const openSettings = initSettings({$, dismissSide});
 const closeAccountMenu = initAccount(openSettings);
 const models = initModels({notify, icon, openSettings});
 const listAllowed = ["search","edit","delete"].some(can);
-const canCompose = ["chat","search","upload"].some(can);
+const canCompose = listAllowed || can("chat") || can("upload");
 $(".library").hidden = !listAllowed && !can("upload");
 const upload = $("#upload");
 upload.hidden = !can("upload");
@@ -113,7 +113,15 @@ let docs = [], selected = null, current = null, running = null, uploading = fals
 let savingNote = false;
 const notePrefix = /^(?:记住|remember)[ \t　]*[：:]/i;
 const managePrefix = /^(修改|忘掉|change|forget)[ \t　]*[：:]|^忘掉我的/i;
-let libraries = [], libraryId = null;
+let libraries = [], libraryId = null, range = [], byLibrary = new Map();
+const permits = action => libraries.find(lib => lib.id === libraryId)?.rights.includes(action);
+const searchRange = () => selected ? [libraryId] : range;
+let created;
+try {
+  created = sessionStorage.getItem("createdLibrary");
+  sessionStorage.removeItem("createdLibrary");
+} catch { /* Tab storage may be disabled. */ }
+let defaultRange = !created;
 let loadVersion = 0;
 const threadLibrary = thread => thread.library_id || "default";
 const archived = () => current && threadLibrary(current) !== libraryId;
@@ -167,7 +175,7 @@ async function refreshStatus() {
   try {
     const health = await (await request("/api/health")).json();
     models.update(health);
-    if (libraryId && health.active_library !== libraryId && canSwitchLanguage()) {
+    if (libraries.some(lib => lib.active && lib.id !== health.active_library) && canSwitchLanguage()) {
       await loadDocuments();
     }
     const info = {loading:t("正在加载向量模型"), indexing:t("正在建立语义索引"), ready:t("语义与关键词混合检索"), sparse:t("向量模型暂不可用，使用关键词检索")};
@@ -232,34 +240,89 @@ function chooseScope(id) {
   input.focus();
 }
 function drawScope() {
-  // A saved chat may predate a change to the member's search permission.
-  if (!can("search")) {
-    selected = null;
-    return;
+  const lib = libraries.find(item => item.id === libraryId);
+  $(".scope-control").hidden = !libraries.length;
+  const doc = docs.find(item => item.id === selected);
+  if (!doc && selected !== "chat") selected = null;
+  const scopeName = selected === "chat" ? t("直接对话") : doc ? displayName(doc.filename) :
+    range.length > 1 ? t("{count} 个知识库", {count:range.length}) : displayName(lib?.name || "默认知识库");
+  $("#scope span").textContent = $("#scope").title = scopeName;
+  icon($("#scope i"), doc ? "file" : selected === "chat" ? "chat" : "library");
+  $("#search").hidden = !permits("search") || selected === "chat";
+  $("#save-note").hidden = !permits(doc ? "edit" : "upload");
+  $("#save-note").title = doc ? t("追加到 {name}", {name:scopeName}) : t("存入 {name}", {name:lib?.name || ""});
+  upload.hidden = !permits("upload");
+  const menu = $("#options"), filter = el("input", "field"), rows = el("div");
+  filter.type = "search";
+  filter.placeholder = t("搜索知识库或文档");
+  filter.setAttribute("aria-label", filter.placeholder);
+  menu.replaceChildren(filter, rows);
+  function pick(item, id, ids = [item.id]) {
+    if (running || savingNote || uploading) return;
+    libraryId = item.id;
+    defaultRange = false;
+    range = ids;
+    docs = byLibrary.get(item.id) || [];
+    if (archived()) {
+      const draft = input.value;
+      showThread(null);
+      input.value = draft;
+    }
+    chooseScope(id);
+    syncSend();
   }
-  const choices = [{id:null,filename:t("全部文档"),symbol:"library"}, ...docs,
-                   {id:"chat",filename:t("直接对话"),symbol:"chat"}];
-  if (!can("chat")) choices.pop();
-  const chosen = choices.find(d => d.id === selected);
-  if (!chosen) selected = null;
-  const scope = chosen || choices[0];
-  $("#search").hidden = !docs.length || selected === "chat";
-  const scopeName = displayName(scope.filename);
-  $("#scope span").textContent = scopeName;
-  $("#scope").title = scopeName;
-  icon($("#scope i"), scope.symbol || "file");
-  $("#options").replaceChildren(...choices.map(d => {
-    const label = displayName(d.filename);
-    const btn = button(label, d.symbol || "file", () => chooseScope(d.id), d.id === selected ? "active" : "");
-    btn.append(el("span", "", label));
-    if (d.id === selected) btn.append(icon(el("i"), "check"));
-    return btn;
-  }));
+  function render() {
+    rows.replaceChildren();
+    const q = filter.value.trim().toLowerCase();
+    for (const item of libraries) {
+      const name = displayName(item.name);
+      const matches = name.toLowerCase().includes(q);
+      const children = (byLibrary.get(item.id) || []).filter(d => matches || d.filename.toLowerCase().includes(q));
+      if (!matches && !children.length) continue;
+      const line = el("div", "scope-line"), box = el("input");
+      box.type = "checkbox";
+      box.checked = !selected && range.includes(item.id);
+      box.disabled = !item.rights.includes("search") || (box.checked && range.length === 1);
+      box.setAttribute("aria-label", name);
+      box.onchange = () => {
+        const ids = selected ? [] : range.filter(id => id !== item.id && libraries.find(l => l.id === id)?.rights.includes("search"));
+        if (box.checked) ids.push(item.id);
+        pick(libraries.find(l => l.id === ids[0]), null, ids);
+        showScope(true);
+      };
+      const label = button(name, "folder", () => pick(item, null), item.id === libraryId ? "active" : "");
+      label.append(el("span", "", name));
+      const expand = el("button", "scope-expand", "›");
+      expand.type = "button";
+      expand.setAttribute("aria-label", name);
+      const group = el("div", "scope-docs");
+      group.hidden = !q && item.id !== libraryId;
+      expand.hidden = !children.length;
+      expand.onclick = () => { group.hidden = !group.hidden; expand.setAttribute("aria-expanded", String(!group.hidden)); };
+      expand.setAttribute("aria-expanded", String(!group.hidden));
+      line.append(box, label, expand);
+      rows.append(line, group);
+      for (const d of children) {
+        const child = button(d.filename, "file", () => pick(item, d.id), selected === d.id ? "active" : "");
+        child.append(el("span", "", displayName(d.filename)));
+        group.append(child);
+      }
+    }
+    if (!rows.children.length) rows.append(el("div", "no-match", t("没有匹配的内容")));
+    if (!q && can("chat")) {
+      const chat = button(t("直接对话"), "chat", () => chooseScope("chat"));
+      chat.append(el("span", "", t("直接对话")));
+      rows.append(chat);
+    }
+  }
+  filter.onkeydown = e => { if (e.key === "Enter") e.preventDefault(); };
+  filter.oninput = render;
+  render();
   return scopeName;
 }
 function drawDocuments() {
   const active = libraries.find(lib => lib.id === libraryId);
-  if (active && listAllowed) active.count = docs.length;
+  if (active && ["search","edit","delete"].some(permits)) active.count = docs.length;
   $("#library-name").textContent = displayName(active?.name || "默认知识库");
   $("#count").textContent = docs.length;
   $("#count").hidden = !listAllowed;
@@ -269,6 +332,7 @@ function drawDocuments() {
     !scopeName || !docs.length ? t("输入问题，基于当前知识库获取回答。") :
     selected ? t("提问时将检索《{name}》，点击引用可查看原文", {name:scopeName}) :
     t("回答会标注引用，点击引用可查看原文。");
+  if (!selected && range.length > 1 && permits("upload")) $("#hint").textContent = $("#save-note").title;
   if (!canCompose) $("#hint").textContent = t("请联系管理员开通所需权限。");
   else if (!can("chat")) $("#hint").textContent = can("search") ? t("输入关键词，查找知识库中的原文。") : t("输入笔记内容");
   if (docs.length < 4) $("#doc-filter").value = "";
@@ -282,9 +346,9 @@ function drawRows() {
   const query = $("#doc-filter").value.trim().toLowerCase();
   const visible = docs.filter(d => displayName(d.filename).toLowerCase().includes(query));
   $("#documents").replaceChildren(...visible.map(d => row(displayName(d.filename), d.kind === "note" ? "list" : "file", false,
-    can("search") || can("edit") ? () => viewDocument(d) : null,
-    can("delete") ? () => removeDocument(d) : null, (d.recovered ? t("旧版恢复") : d.size < 1024 ? d.size + " B" : (d.size / 1024).toFixed(1) + " KB") + " · " + passageCount(d.chunks),
-    can("edit") ? () => viewDocument(d) : null
+    permits("search") || permits("edit") ? () => viewDocument(d) : null,
+    permits("delete") ? () => removeDocument(d) : null, (d.recovered ? t("旧版恢复") : d.size < 1024 ? d.size + " B" : (d.size / 1024).toFixed(1) + " KB") + " · " + passageCount(d.chunks),
+    permits("edit") ? () => viewDocument(d) : null
   )));
   if (query && !visible.length) $("#documents").append(el("div", "no-match", t("没有匹配的内容")));
 }
@@ -300,12 +364,19 @@ $("#doc-filter").oninput = drawRows;
 async function loadDocuments(restore = null) {
   const version = ++loadVersion;
   const list = await (await request("/api/libraries")).json();
-  const id = list.find(lib => lib.active)?.id;
-  if (!id) throw new Error(t("当前知识库已切换，请刷新后重试。"));
-  const items = listAllowed ? await (await request(documentsUrl(id))).json() : [];
-  if (version !== loadVersion) return;
+  const readable = list.filter(lib => lib.rights.includes("search")).map(lib => lib.id);
+  const preferred = libraryId || created || restore?.libraryId;
+  const next = range.filter(key => list.some(lib => lib.id === key));
+  const id = list.find(lib => lib.id === preferred)?.id || list.find(lib => lib.active && readable.includes(lib.id))?.id || readable[0] || list[0]?.id;
+  const groups = await Promise.all(list.map(async lib => [lib.id,
+    lib.rights.some(p => ["search","edit","delete"].includes(p)) ? await (await request(documentsUrl(lib.id))).json() : []]));
+  if (version !== loadVersion || savingNote) return;
   libraries = list;
-  docs = items;
+  byLibrary = new Map(groups);
+  if (defaultRange && readable.length) range = readable;
+  else range = next.includes(id) ? next : id ? [id] : [];
+  created = null;
+  docs = byLibrary.get(id) || [];
   const changed = libraryId && id !== libraryId;
   libraryId = id;
   if (restore && restore.libraryId === id) {
@@ -328,7 +399,7 @@ function citation(source, i) {
 }
 $("#search").onclick = () => localSearch();
 async function localSearch(action = "") {
-  if (!can("search")) return notify(t("你没有执行此操作的权限。"));
+  if (!permits("search")) return notify(t("你没有执行此操作的权限。"));
   if ($("#search").disabled) return;
   const draft = input.value.trim();
   const instruction = action ? draft.replace(managePrefix, "").trim() : draft;
@@ -345,7 +416,7 @@ async function localSearch(action = "") {
   try {
     const result = await request("/api/search", {
       method:"POST", headers:{"Content-Type":"application/json"},
-      body:JSON.stringify({question, library_id:library, document_ids:target && target !== "chat" ? [target] : null})
+      body:JSON.stringify({question, library_id:library, library_ids:action ? [library] : searchRange(), document_ids:target && target !== "chat" ? [target] : null})
     });
     const matches = await result.json();
     if (libraryId !== library || target !== selected || input.value.trim() !== draft || $("dialog[open]")) return;
@@ -382,7 +453,7 @@ async function localSearch(action = "") {
   finally { $("#search").disabled = false; }
 };
 function canUploadHere() {
-  return can("upload") && libraryId && !upload.disabled && $("#preferences").open && !$("#libraries").hidden && !$("#libraries").inert;
+  return permits("upload") && libraryId && !upload.disabled && $("#preferences").open && !$("#libraries").hidden && !$("#libraries").inert;
 }
 async function uploadFiles(files) {
   if (!canUploadHere() || !files.length) return;
@@ -536,7 +607,8 @@ function finishReply(content, turn) {
 }
 
 async function saveNote() {
-  if (!can("upload")) return notify(t("你没有执行此操作的权限。"));
+  const target = docs.find(d => d.id === selected);
+  if (!permits(target ? "edit" : "upload")) return notify(t("你没有执行此操作的权限。"));
   if (running || uploading || savingNote) return;
   const draft = input.value;
   const text = draft.trim().replace(notePrefix, "").trim();
@@ -552,18 +624,26 @@ async function saveNote() {
   savingNote = true;
   syncSend();
   try {
-    const response = await request("/api/notes", {
-      method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({text, library_id:library})
+    const url = target ? "/api/documents/" + target.id : "/api/notes";
+    const body = {text, library_id:library};
+    if (target) {
+      const original = await (await request(url)).json();
+      if (original.library_id !== library || original.revision !== target.revision) throw new Error(t("该文档已移动，请刷新知识库。"));
+      Object.assign(body, {filename:original.filename, revision:original.revision, text:original.text + "\n\n" + text});
+    }
+    const response = await request(url, {
+      method:target ? "PUT" : "POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(body)
     });
     const doc = await response.json();
     if (library !== libraryId) return notify(t("已保存到原知识库"));
     const unchanged = thread === current && input.value === draft;
     if (unchanged) input.value = "";
-    if (listAllowed) docs = [doc, ...docs.filter(d => d.id !== doc.id)];
+    if (["search","edit","delete"].some(permits)) docs = [doc, ...docs.filter(d => d.id !== doc.id)];
+    byLibrary.set(library, docs);
     $("#doc-filter").value = "";
     drawDocuments();
     $("#documents").scrollTop = 0;
-    notify(doc.duplicate ? t("知识库已有相同内容，已跳过重复保存") :
+    notify(target ? t("已追加到 {name}", {name:target.filename}) : doc.duplicate ? t("知识库已有相同内容，已跳过重复保存") :
       selected ? t("已存入知识库，切换到「全部文档」即可检索") : t("已存入知识库，可在新对话中检索"));
     refreshStatus();
     if (unchanged) input.focus();
@@ -585,10 +665,13 @@ function syncSend() {
   $("#composer-hint").textContent = savingNote ? t("正在保存笔记…") :
     manage ? t("按 Enter 在本地查找候选项，确认后才会更改") :
     command ? t("按 Enter 存入知识库，保存时不调用模型") : t("回答由 AI 生成，请核对重要信息");
+  if (!command && !savingNote && !manage && range.length > 1 && !selected && permits("upload")) {
+    $("#composer-hint").textContent = $("#save-note").title;
+  }
   $("#save-note").disabled = !!running || uploading || savingNote;
   upload.disabled = uploading || savingNote;
   $("#model-choice").disabled = !!running || !$("#model-choice").options.length;
-  if (!can("chat") && can("search") && !command) $("#composer-hint").textContent = t("按 Enter 查找原文");
+  if (!can("chat") && permits("search") && !command && range.length <= 1) $("#composer-hint").textContent = t("按 Enter 查找原文");
   send.disabled = !running && (uploading || savingNote || !draft || !libraryId);
   send.title = running ? t("停止生成") : manage || (!can("chat") && !command) ? t("查找候选项") : command ? t("确认存入知识库") : t("发送");
   send.setAttribute("aria-label", send.title);
@@ -654,7 +737,7 @@ $("#composer").onsubmit = async e => {
     if (!can(["修改","change"].includes(verb) ? "edit" : "delete")) return notify(t("你没有执行此操作的权限。"));
     return localSearch(verb);
   }
-  if (!can("chat")) return can("search") ? localSearch() : saveNote();
+  if (!can("chat")) return permits("search") ? localSearch() : saveNote();
   if ([...question].length > 4000) return notify(t("每个问题不能超过 4000 字。"));
   const library = libraryId, thread = current;
   const settings = await models.forChat();
@@ -676,7 +759,7 @@ $("#composer").onsubmit = async e => {
     if (apiKey) headers.Authorization = "Bearer " + apiKey;
     const response = await request("/api/chat", {
       method:"POST", headers, signal:controller.signal,
-      body:JSON.stringify({...destination,question,history,language:isEnglish ? "en" : "zh",library_id:library,document_ids:scope === "chat" ? [] : scope ? [scope] : null})
+      body:JSON.stringify({...destination,question,history,language:isEnglish ? "en" : "zh",library_id:library,library_ids:searchRange(),document_ids:scope === "chat" ? [] : scope ? [scope] : null})
     });
     const turn = await readReply(response, content, controller.signal);
     controller.signal.throwIfAborted();

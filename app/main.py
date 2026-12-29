@@ -305,8 +305,23 @@ class LibraryName(BaseModel):
 
 
 @resources.post("/libraries", summary="新建知识库")
-def create_library(body: LibraryName):
-    return app.state.catalog.change_library(body.name)
+def create_library(body: LibraryName, request: Request):
+    user = auth.require_user(request)
+    catalog = app.state.catalog
+    if user["role"] == "admin":
+        return catalog.change_library(body.name)
+    with catalog.lock, app.state.accounts.connection(write=True) as db:
+        user = auth.Accounts.current(db, request)
+        if "create_library" not in user["permissions"]:
+            raise HTTPException(403, "permission_denied")
+        grants = user.get("library_grants", {app.state.workspace.active:
+                  [p for p in auth.DOCUMENT_RIGHTS if p in user["permissions"]]})
+        item = catalog.change_library(body.name)
+        grants[item["id"]] = list(auth.DOCUMENT_RIGHTS)
+        permissions = dict.fromkeys(user["permissions"] + list(auth.DOCUMENT_RIGHTS))
+        db.execute("UPDATE admins SET library_grants=?, permissions=? WHERE id=?",
+                   (json.dumps(grants), " ".join(permissions), user["id"]))
+        return item
 
 
 @resources.put("/libraries/{library_id}", summary="重命名知识库")
@@ -328,14 +343,19 @@ def target_library(request, library_id, body=None):
     key = getattr(request.state, "developer_key", None)
     fields = body.model_fields_set if body is not None else request.query_params
     if key and not key["shared"] and "library_id" not in fields:
-        return app.state.workspace.active
+        workspace = app.state.workspace
+        user = auth.require_user(request)
+        action = "upload" if request.scope["endpoint"] in (save_note, upload) else "search"
+        with workspace.catalog.lock:
+            allowed = [lib for lib in workspace.catalog.libs if action in workspace.rights(user, lib)]
+            return workspace.active if workspace.active in allowed or not allowed else allowed[0]
     return library_id
 
 
 @resources.get("/documents", summary="列出库内文档和笔记")
 def documents(request: Request, library_id: str = "default"):
     library_id = target_library(request, library_id)
-    with app.state.workspace.visible(request, library_id) as catalog:
+    with app.state.workspace.visible(request, library_id, actions=("search", "edit", "delete")) as catalog:
         return catalog.list(library_id)
 
 
@@ -347,7 +367,7 @@ def upload(request: Request, file: UploadFile = File(..., description="TXT 或 M
     if len(data) > MAX_BYTES:
         raise HTTPException(413, "文件不能超过 5 MB")
     library_id = target_library(request, library_id)
-    with app.state.workspace.visible(request, library_id) as catalog:
+    with app.state.workspace.visible(request, library_id, actions=("upload",)) as catalog:
         return catalog.add(library_id, "file", name, data, decode_txt(data))
 
 
@@ -361,13 +381,13 @@ class Note(BaseModel):
 def save_note(body: Note, request: Request):
     title, text = prepare_note(body.text)
     library_id = target_library(request, body.library_id, body)
-    with app.state.workspace.visible(request, library_id) as catalog:
+    with app.state.workspace.visible(request, library_id, actions=("upload",)) as catalog:
         return catalog.add(library_id, "note", title, text.encode(), text)
 
 
 @resources.get("/documents/{doc_id}", summary="查看正文和版本号")
 def document(doc_id: UUID, request: Request):
-    with app.state.workspace.visible(request, doc_id=doc_id) as catalog:
+    with app.state.workspace.visible(request, doc_id=doc_id, actions=("search", "edit")) as catalog:
         doc, raw = catalog.source(str(doc_id))
     return {**public(doc), "text": decode_txt(raw)}
 
@@ -391,13 +411,13 @@ class Edit(BaseModel):
 
 @resources.put("/documents/{doc_id}", summary="编辑、改名或移动条目")
 def update_document(doc_id: UUID, body: Edit, request: Request):
-    with app.state.workspace.visible(request, body.library_id, doc_id) as catalog:
+    with app.state.workspace.visible(request, body.library_id, doc_id, ("edit",)) as catalog:
         return catalog.edit(str(doc_id), body.filename, body.text, body.library_id, body.revision)
 
 
 @resources.delete("/documents/{doc_id}", status_code=204, summary="删除条目及其源文件")
 def delete(request: Request, doc_id: UUID, revision: str | None = None):
-    with app.state.workspace.visible(request, doc_id=doc_id) as catalog:
+    with app.state.workspace.visible(request, doc_id=doc_id, actions=("delete",)) as catalog:
         catalog.delete(str(doc_id), revision)
 
 
@@ -410,6 +430,7 @@ class Query(BaseModel):
     model_config = ConfigDict(str_strip_whitespace=True, extra="forbid")
     question: str = Field(min_length=1, max_length=4000)
     library_id: str = "default"
+    library_ids: list[str] | None = Field(default=None, min_length=1)
     document_ids: list[UUID] | None = Field(default=None, max_length=100)
 
 
@@ -424,8 +445,20 @@ class Chat(Query):
 def retrieve(request: Request, body: Query, question: str):
     ids = None if body.document_ids is None else list(map(str, body.document_ids))
     library_id = target_library(request, body.library_id, body)
-    with app.state.workspace.visible(request, library_id) as catalog:
-        return catalog.search(question, ids, library_id)
+    workspace = app.state.workspace
+    with workspace.catalog.lock:
+        if isinstance(body, Chat) and ids == []:
+            return []
+        libs = list(dict.fromkeys(body.library_ids or [library_id]))
+        user = auth.require_user(request)
+        key = getattr(request.state, "developer_key", None)
+        if ids is None and not key and not {"library_id", "library_ids"}.intersection(body.model_fields_set):
+            libs = [lib for lib in workspace.catalog.libs if "search" in workspace.rights(user, lib)] or libs
+        if not (key and key["shared"]):
+            actions = {"search", "chat"} if isinstance(body, Chat) else {"search"}
+            if any(not actions.intersection(workspace.rights(user, lib)) for lib in libs):
+                raise HTTPException(403, "library_not_allowed")
+        return workspace.catalog.search(question, ids, libs)
 
 
 @resources.post("/search", summary="本地检索并返回引用片段")
@@ -510,7 +543,7 @@ async def chat_response(request: Request, body: Chat, authorization: str, send_s
 # The original UI sends the model credential in Authorization. Versioned integrations
 # always authenticate with a BlueKatt-Rag key and pass model credentials separately.
 WEB_PERMISSIONS = {
-    health: (), libraries: (), create_library: ("libraries",), rename_library: ("libraries",),
+    health: (), libraries: (), create_library: ("libraries", "create_library"), rename_library: ("libraries",),
     remove_library: ("libraries",), reindex: ("libraries",), documents: ("search", "edit", "delete"),
     upload: ("upload",), save_note: ("upload",), document: ("search", "edit"), download: ("search",),
     update_document: ("edit",), delete: ("delete",), search: ("search",),

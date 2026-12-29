@@ -203,7 +203,8 @@ class Catalog:
 
     def search(self, question, ids, lib):
         with self.lock:
-            allowed = [d["id"] for d in self.list(lib)]
+            libs = lib if isinstance(lib, list) else [lib]
+            allowed = [d["id"] for key in libs for d in self.list(key)]
             if ids is not None and not set(ids).issubset(allowed):
                 raise LookupError("所选文档已删除或不属于当前知识库")
             return self.index.search(question, allowed if ids is None else ids)

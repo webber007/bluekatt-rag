@@ -41,14 +41,23 @@ def tool_access(ctx, action, library_id=None, document_id=None):
     success = False
     try:
         with workspace.catalog.lock:
-            allowed = None if key["shared"] else workspace.active
-            if allowed and library_id not in (None, allowed):
-                raise ToolError("This key only has access to the current library.")
-            if allowed and document_id:
+            permission = "upload" if action == "add_note" else "search"
+            allowed = [lib for lib in workspace.catalog.libs
+                       if key["shared"] or permission in workspace.rights(user, lib)]
+            if document_id:
                 doc = workspace.catalog.docs.get(str(document_id))
-                if not doc or doc["library_id"] != allowed:
+                if not doc or doc["library_id"] not in allowed:
                     raise ToolError("Document not found.")
-            yield allowed or library_id or "default"
+                library_id = doc["library_id"]
+            if action == "list_libraries":
+                yield allowed
+            else:
+                default = "default" if key["shared"] else workspace.active
+                target = library_id if library_id is not None else (
+                    default if default in allowed or not allowed else allowed[0])
+                if target not in allowed:
+                    raise ToolError("Library not allowed.")
+                yield target
         success = True
     except (LookupError, ValueError) as exc:
         raise ToolError(str(exc)) from exc
@@ -69,10 +78,8 @@ def build_server(catalog: Catalog, version: str, writable: bool) -> MCPServer:
     @server.tool(annotations=READ_ONLY)
     def list_libraries(ctx: Context, offset: Offset = 0, limit: PageSize = 20) -> dict[str, Any]:
         """List library IDs, names and document counts. Use next_offset for the next page."""
-        with tool_access(ctx, "list_libraries"):
-            items = catalog.libraries()
-            if not ctx.request_context.request.state.developer_key["shared"]:
-                items = [lib for lib in items if lib["id"] == ctx.request_context.request.state.workspace.active]
+        with tool_access(ctx, "list_libraries") as allowed:
+            items = [lib for lib in catalog.libraries() if lib["id"] in allowed]
             return page("libraries", items, offset, limit)
 
     @server.tool(annotations=READ_ONLY)

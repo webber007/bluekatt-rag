@@ -143,6 +143,48 @@ class WorkspaceTests(unittest.TestCase):
             result = remote.post(self.setup, headers=headers, json=dict(self.owner, setup_token=code))
             self.assertIn("Secure", result.raise_for_status().headers["set-cookie"])
 
+    def test_library_grants_multi_search_and_creator(self):
+        self.client.post(self.setup, json=self.owner).raise_for_status()
+        other, hidden = [self.client.post("/api/libraries", json={"name": name}).json()["id"]
+                         for name in ("Shared", "Private")]
+        credentials = {"username": "Author", "password": uuid4().hex}
+        data = {**credentials, "role": "user", "permissions": ["create_library", "chat"],
+                "library_grants": {"default": ["search"], other: ["search", "upload"]}}
+        person = self.client.post("/api/admins", json=data).raise_for_status().json()
+        member = self.browser()
+        member.post("/api/auth/login", json=credentials).raise_for_status()
+        self.assertEqual({lib["id"] for lib in member.get("/api/libraries").json()}, {"default", other})
+        self.assertEqual(member.get("/api/documents?library_id=" + hidden).status_code, 403)
+        self.assertEqual(member.post("/api/notes", json={"text": "denied"}).status_code, 403)
+        first = self.client.post("/api/notes", json={"text": "first"}).raise_for_status().json()
+        second = member.post("/api/notes", json={"text": "second", "library_id": other}).raise_for_status().json()
+        query = {"question": "both", "library_ids": ["default", other]}
+        index = self.workspace.catalog.index
+        index.search.return_value = []
+        member.post("/api/search", json=query).raise_for_status()
+        index.search.assert_called_once_with("both", [first["id"], second["id"]])
+        index.search.reset_mock()
+        self.client.post("/api/search", json={"question": "admin"}).raise_for_status()
+        index.search.assert_called_once_with("admin", [first["id"], second["id"]])
+        self.assertEqual(self.client.post("/api/search", json={
+            "question": "restricted", "document_ids": [second["id"]]}).status_code, 404)
+        query["library_ids"].append(hidden)
+        self.assertEqual(member.post("/api/search", json=query).status_code, 403)
+        own = member.post("/api/libraries", json={"name": "Mine"}).raise_for_status().json()["id"]
+        doc = member.post("/api/notes", json={"text": "start", "library_id": own}).raise_for_status().json()
+        path = "/api/documents/" + doc["id"]
+        edit = {key: doc[key] for key in ("filename", "revision", "library_id")}
+        edit["text"] = "start\n\nend"
+        member.put(path, json=edit).raise_for_status()
+        self.assertEqual(member.get(path).json()["text"], edit["text"])
+        self.assertEqual(member.put(path, json=edit).status_code, 409)
+        self.assertEqual(member.delete("/api/documents/" + second["id"]).status_code, 403)
+        member.delete(path).raise_for_status()
+        update = {"role": "user", "status": "active", "permissions": [], "library_grants": {other: ["search"]}}
+        self.client.patch("/api/admins/" + person["id"], json=update).raise_for_status()
+        member.post("/api/auth/login", json=credentials).raise_for_status()
+        self.assertEqual(member.get("/api/documents?library_id=" + own).status_code, 403)
+
     def test_personal_keys_follow_library_and_user_permissions(self):
         self.client.post(self.setup, json=self.owner).raise_for_status()
         published = self.client.post("/api/libraries", json={"name": "Public"}).json()["id"]

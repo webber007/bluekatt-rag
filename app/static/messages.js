@@ -1,4 +1,12 @@
 export const messages = {
+  "逐库分配权限":"Set permissions by library",
+  "创建知识库":"Create libraries",
+  "设置未单独分配权限的成员使用的默认知识库。":"Set the default library for members without individual assignments.",
+  "搜索知识库或文档":"Search libraries or documents",
+  "追加到 {name}":"Append to {name}",
+  "已追加到 {name}":"Appended to {name}",
+  "存入 {name}":"Save to {name}",
+  "{count} 个知识库":"{count} libraries",
   // Conversation and search
   "请求失败，请检查输入或稍后再试。": "Check your input and try again.",
   "正在加载向量模型": "Loading the embedding model",

@@ -132,31 +132,46 @@ class Workspace:
         if {"provider": provider, "model": name} not in self.models:
             raise HTTPException(403, "model_not_allowed")
 
-    def unrestricted(self, request):
-        key = getattr(request.state, "developer_key", None)
-        return bool(key["shared"]) if key else "libraries" in auth.require_user(request)["permissions"]
+    def rights(self, user, lib):
+        if user["role"] == "admin":
+            return user["permissions"]
+        grants = user.get("library_grants")
+        if grants is not None:
+            return grants.get(lib, [])
+        return user["permissions"] if lib == self.active else []
 
     def libraries(self, request):
         with self.catalog.lock:
-            items = self.catalog.libraries()
-            manage = self.unrestricted(request)
-            if getattr(request.state, "developer_key", None):
-                return items if manage else [item for item in items if item["id"] == self.active]
-            return [dict(item, active=item["id"] == self.active) for item in items
-                    if manage or item["id"] == self.active]
+            key = getattr(request.state, "developer_key", None)
+            user = auth.require_user(request)
+            result = []
+            for item in self.catalog.libraries():
+                rights = self.rights(user, item["id"])
+                if key and key["shared"]:
+                    result.append(item)
+                elif rights or user["role"] == "admin":
+                    result.append(item if key else dict(item, active=item["id"] == self.active,
+                                                        rights=list(rights)))
+            return result
 
     @contextmanager
-    def visible(self, request, library_id=None, doc_id=None):
-        # Hold the catalog lock through the operation. A concurrent move or change
-        # to the published library cannot invalidate a document authorization.
+    def visible(self, request, library_id=None, doc_id=None, actions=("search",)):
         with self.catalog.lock:
-            if not self.unrestricted(request):
-                if library_id is not None and library_id != self.active:
+            key = getattr(request.state, "developer_key", None)
+            if not (key and key["shared"]):
+                user = auth.require_user(request)
+                source = self.catalog.docs.get(str(doc_id)) if doc_id else None
+                if doc_id and (not source or not self.rights(user, source["library_id"])):
+                    raise HTTPException(404, "文档不存在")
+                lib = source["library_id"] if source else library_id
+                rights = self.rights(user, lib)
+                if not rights:
                     raise HTTPException(403, "library_not_allowed")
-                if doc_id is not None:
-                    source = self.catalog.docs.get(str(doc_id))
-                    if not source or source["library_id"] != self.active:
-                        raise HTTPException(404, "文档不存在")
+                if not set(actions).intersection(rights):
+                    raise HTTPException(403, "permission_denied")
+                if source and library_id and library_id != lib:
+                    if "delete" not in rights or "upload" not in self.rights(user, library_id):
+                        raise HTTPException(403, "library_not_allowed")
             yield self.catalog
 
     def remove_library(self, library_id):

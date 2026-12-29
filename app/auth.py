@@ -1,6 +1,7 @@
 """Local accounts, registration review and web permissions. API keys are independent."""
 
 import hashlib
+import json
 import re
 import secrets
 import sqlite3
@@ -24,7 +25,9 @@ WINDOW = 60
 CODE_LIFETIME = 600
 CODE_ATTEMPTS = 5
 VERIFICATION_LIFETIME = 3600
-USER_PERMISSIONS = ("chat", "search", "upload", "edit", "delete", "personal_api")
+DOCUMENT_RIGHTS = ("search", "upload", "edit", "delete")
+LibraryGrants = dict[str, list[Literal["search", "upload", "edit", "delete"]]]
+USER_PERMISSIONS = ("create_library", "chat", "search", "upload", "edit", "delete", "personal_api")
 PERMISSIONS = USER_PERMISSIONS + ("libraries", "models", "branding", "users", "api", "usage")
 PUBLIC = frozenset("/api/auth/" + path for path in ("session", "setup", "login", "register", "verify", "resend"))
 router = APIRouter(prefix="/api", include_in_schema=False)
@@ -117,12 +120,14 @@ class Verification(ResendCode):
 
 class AddAccount(Credentials):
     # Clients predating registration used this route to add a full administrator.
+    library_grants: LibraryGrants | None = None
     role: Literal["admin", "user"] = "admin"
     permissions: list[str] | None = None
 
 
 class ReviewAccount(BaseModel):
     model_config = ConfigDict(extra="forbid")
+    library_grants: LibraryGrants | None = None
     role: Literal["admin", "user"]
     permissions: list[str]
     status: Literal["active", "rejected"]
@@ -162,9 +167,24 @@ def password_digest(password: str, salt: bytes) -> bytes:
 
 
 def profile(row: sqlite3.Row) -> dict:
-    return {"id": row["id"], "username": row["username"], "owner": bool(row["owner"]),
+    grants = json.loads(row["library_grants"]) if row["library_grants"] else None
+    return {**({"library_grants": grants} if grants is not None else {}),
+            "id": row["id"], "username": row["username"], "owner": bool(row["owner"]),
             "role": row["role"], "status": row["status"], "email": row["email"],
             "permissions": list(PERMISSIONS) if row["owner"] else row["permissions"].split()}
+
+
+def account_grants(request, actor, body, target=None):
+    grants = body.library_grants
+    if target and "library_grants" not in body.model_fields_set:
+        grants = target.get("library_grants")
+    if grants is None or body.role != "user":
+        return None, grant(actor, body.role, body.permissions)
+    if not set(grants).issubset(request.app.state.catalog.libs):
+        raise HTTPException(400, "library_not_allowed")
+    requested = [p for p in body.permissions or [] if p not in DOCUMENT_RIGHTS]
+    requested.extend(p for p in DOCUMENT_RIGHTS if any(p in rights for rights in grants.values()))
+    return grants, grant(actor, body.role, requested)
 
 
 def grant(actor: dict, role: str, requested: list[str] | None) -> list[str]:
@@ -249,6 +269,8 @@ class Accounts:
             # Keep legacy IDs, password hashes and sessions. Only pre-existing accounts
             # receive administrative access during this one-time, atomic migration.
             columns = {row["name"] for row in db.execute("PRAGMA table_info(admins)")}
+            if "library_grants" not in columns:
+                db.execute("ALTER TABLE admins ADD COLUMN library_grants TEXT")
             if "role" not in columns:
                 db.execute("ALTER TABLE admins ADD COLUMN role TEXT NOT NULL DEFAULT 'user' "
                            "CHECK (role IN ('admin', 'user'))")
@@ -285,7 +307,7 @@ class Accounts:
     @staticmethod
     def current(db, request: Request, optional=False):
         row = db.execute("""
-            SELECT id, username, owner, role, status, permissions, email
+            SELECT id, username, owner, role, status, permissions, email, library_grants
             FROM admins JOIN sessions ON admins.id = sessions.admin
             WHERE sessions.digest = ? AND sessions.expires > ? AND status = 'active'
         """, (presented(request), int(time.time()))).fetchone()
@@ -579,7 +601,7 @@ def admins(request: Request):
     with request.app.state.accounts.connection() as db:
         manager(db, request)
         return [profile(row) for row in db.execute(
-            "SELECT id, username, owner, role, status, permissions, email FROM admins ORDER BY rowid"
+            "SELECT id, username, owner, role, status, permissions, email, library_grants FROM admins ORDER BY rowid"
         )]
 
 
@@ -588,8 +610,12 @@ def add_admin(body: AddAccount, request: Request):
     accounts = request.app.state.accounts
     with accounts.connection(write=True) as db:
         actor = manager(db, request)
-        permissions = grant(actor, body.role, body.permissions)
-        return accounts.enroll(db, body, role=body.role, permissions=permissions)
+        grants, permissions = account_grants(request, actor, body)
+        person = accounts.enroll(db, body, role=body.role, permissions=permissions)
+        if grants is not None:
+            db.execute("UPDATE admins SET library_grants=? WHERE id=?", (json.dumps(grants), person["id"]))
+            person["library_grants"] = grants
+        return person
 
 
 @private.patch("/admins/{admin_id}")
@@ -597,9 +623,13 @@ def review_account(admin_id: UUID, body: ReviewAccount, request: Request):
     with request.app.state.accounts.connection(write=True) as db:
         actor = manager(db, request)
         target = editable_account(db, actor, str(admin_id))
-        permissions = grant(actor, body.role, body.permissions)
+        grants, permissions = account_grants(request, actor, body, target)
         updated = {**target, "role": body.role, "status": body.status, "permissions": permissions}
+        updated.pop("library_grants", None)
+        if grants is not None:
+            updated["library_grants"] = grants
         if updated != target:
+            db.execute("UPDATE admins SET library_grants=? WHERE id=?", (json.dumps(grants), target["id"]))
             db.execute("UPDATE admins SET role = ?, status = ?, permissions = ? WHERE id = ?",
                        (body.role, body.status, " ".join(permissions), target["id"]))
             db.execute("DELETE FROM sessions WHERE admin = ?", (target["id"],))

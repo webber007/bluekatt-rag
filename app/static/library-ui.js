@@ -48,10 +48,15 @@ export function libraryDialogs({$, el, button, notify, request, confirmAction, s
     const name = renaming && entered === displayName(renaming.name) ? renaming.name : entered;
     if (!name || [...name].length > 48) return showError($("#name-error"), t("请输入 1 至 48 字的知识库名称。"));
     run(naming, $("#name-error"), async () => {
-      await request("/api/libraries" + (renaming ? "/" + renaming.id : ""), {
+      const result = await request("/api/libraries" + (renaming ? "/" + renaming.id : ""), {
         method:renaming ? "PUT" : "POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({name})
       });
       naming.close();
+      if (!renaming && !can("libraries")) {
+        sessionStorage.setItem("createdLibrary", (await result.json()).id);
+        location.reload();
+        return;
+      }
       await reload();
     });
   };
@@ -67,7 +72,7 @@ export function libraryDialogs({$, el, button, notify, request, confirmAction, s
   function renderLibraries() {
     const {libraries, active} = state();
     $("#library-list").replaceChildren(...libraries.map(lib => {
-      const current = lib.id === active;
+      const current = lib.active;
       const row = el("div", "row" + (current ? " active" : ""));
       const name = displayName(lib.name);
       const choose = button(t("切换到 {name}", {name}), current ? "check" : "folder", () => {
@@ -95,7 +100,8 @@ export function libraryDialogs({$, el, button, notify, request, confirmAction, s
     }));
   }
   const management = $("#library-management");
-  management.hidden = !can("libraries");
+  management.hidden = !can("libraries") && !can("create_library");
+  $("#reindex").hidden = $("#library-management p").hidden = !can("libraries");
   management.open = !management.hidden && $(".library").hidden;
   management.addEventListener("toggle", () => {
     if (management.open && !picker.hidden) management.scrollIntoView({block:"nearest"});
@@ -156,10 +162,11 @@ export function libraryDialogs({$, el, button, notify, request, confirmAction, s
       $("#edit-label").textContent = note ? t("笔记标题") : t("文件名");
       $("#recovered").hidden = !entry.recovered;
       title.value = displayName(entry.filename);
-      const editable = can("edit");
+      const rights = state().libraries.find(lib => lib.id === entry.library_id)?.rights || [];
+      const editable = rights.includes("edit");
       title.readOnly = text.readOnly = !editable;
       $("#save-doc").hidden = !editable;
-      $("#download-doc").hidden = !can("search");
+      $("#download-doc").hidden = !rights.includes("search");
       $("#edit-destination").hidden = !editable || picker.hidden || !can("libraries");
       if (!editable) $("#editor-title").textContent = t("查看原文");
       destination.replaceChildren(...state().libraries.map(lib => new Option(displayName(lib.name), lib.id)));

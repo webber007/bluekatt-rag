@@ -116,7 +116,7 @@
       <button data-page="usage"><i data-icon="chart"></i>我的用量</button>
       <button data-page="config" data-allow="chat models"><i data-icon="layers"></i>模型设置</button>
       <button data-page="model-proxy" data-allow="models"><i data-icon="network"></i>模型代理</button>
-      <button data-page="libraries" data-allow="libraries upload search edit delete"><i data-icon="folder"></i>知识库设置</button>
+      <button data-page="libraries" data-allow="libraries create_library upload search edit delete"><i data-icon="folder"></i>知识库设置</button>
       <button data-page="members" data-allow="users"><i data-icon="group"></i>成员权限</button>
       <button data-page="usage-admin" data-allow="usage"><i data-icon="sliders"></i>用量管理</button>
       <button data-page="mail" data-allow="users"><i data-icon="mail"></i>注册与邮件</button>
@@ -278,7 +278,7 @@
           </div>
           <details id="library-management" hidden>
             <summary>切换或管理知识库</summary>
-            <p>所有成员在聊天页使用同一个知识库。切换后，新对话和上传内容都将使用该库。</p>
+            <p>设置未单独分配权限的成员使用的默认知识库。</p>
             <div id="library-list"></div>
             <div class="actions">
               <button id="reindex" title="重新扫描所有知识库的源文件并重建索引"><i data-icon="refresh"></i>重建索引</button>

@@ -368,3 +368,11 @@ dialog p { font-size:14px; margin:12px 0; line-height:1.7; color:var(--mid); ove
   --violet-dark:#c2a0ff;
   --success-dark:#71dab7;
 }
+
+#options > input { position:sticky; top:0; width:100%; background:var(--surface,#fff); margin-bottom:6px; z-index:1 }
+.scope-line { display:flex; gap:5px; align-items:center; padding-left:8px }
+.scope-line input { accent-color:var(--blue); cursor:pointer; flex:none }
+#options .scope-line button { min-width:0 }
+#options .scope-expand { width:32px; flex:none; font-size:20px; justify-content:center }
+.scope-expand[aria-expanded=true] { transform:rotate(90deg) }
+.scope-docs { margin:2px 0 6px 28px; border-left:1px solid var(--rule); padding-left:4px }

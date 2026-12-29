@@ -43,7 +43,7 @@ class StaticFileTests(unittest.TestCase):
         self.assertRegex(chat, r'<div class="scope-control" data-allow="search" hidden>\s*<button [^>]*id="scope"')
         self.assertRegex(chat, r'<button [^>]*id="save-note" data-allow="upload" [^>]*hidden>')
         allowed = re.search(r'data-page="libraries" data-allow="([^"]+)"', settings).group(1)
-        self.assertEqual(set(allowed.split()), {"libraries", "upload", "search", "edit", "delete"})
+        self.assertEqual(set(allowed.split()), {"libraries", "create_library", "upload", "search", "edit", "delete"})
 
     def test_footer_links_to_project_and_loads_icon_locally(self):
         client = TestClient(app)

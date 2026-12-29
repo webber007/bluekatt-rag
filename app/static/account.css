@@ -72,13 +72,14 @@
 .member-fields label { min-width:0 }
 .member-fields label:only-child { max-width:260px }
 .member-rights { border:0 }
+.member-rights .library-grant-toggle { grid-column:1 / -1; margin-top:8px; align-items:center; justify-self:start }
 .member-rights legend { color:var(--ink); font-size:14px; font-weight:600; padding:0; margin-bottom:5px }
 .member-rights label {
   display:flex; align-items:flex-start; gap:9px; padding:5px 0;
   cursor:pointer; font-size:14px; line-height:1.4; font-weight:400; color:var(--mid);
 }
 .member-rights label:has(:disabled) { color:var(--quiet); cursor:default }
-.member-rights input { accent-color:var(--blue); flex:none; margin:2px 0 0; width:16px; height:16px; cursor:inherit }
+.member-rights input[name] { accent-color:var(--blue); flex:none; margin:2px 0 0; width:16px; height:16px; cursor:inherit }
 #accounts .actions, #members .actions { margin-top:17px; flex-wrap:wrap }
 #members .member-hint { font-size:13px; margin-bottom:0 }
 #admin-list .member-danger, #logout, #member-reject { color:var(--danger-dark,#b73543) }
